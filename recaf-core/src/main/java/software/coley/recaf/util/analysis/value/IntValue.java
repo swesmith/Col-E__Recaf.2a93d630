@@ -225,17 +225,17 @@ public non-sealed interface IntValue extends ReValue {
 		return UNKNOWN;
 	}
 
-	@Nonnull
-	default IntValue div(@Nonnull IntValue other) {
-		OptionalInt value = value();
-		OptionalInt otherValue = other.value();
-		if (value.isPresent() && otherValue.isPresent()) {
-			int otherLiteral = otherValue.getAsInt();
-			if (otherLiteral == 0) return UNKNOWN; // We'll just pretend this works
-			return of(value.getAsInt() / otherLiteral);
-		}
-		return UNKNOWN;
-	}
+ @Nonnull
+ default IntValue div(@Nonnull IntValue other) {
+ 	OptionalInt value = value();
+ 	OptionalInt otherValue = other.value();
+ 	if (value.isPresent() && otherValue.isPresent()) {
+ 		int otherLiteral = otherValue.getAsInt();
+ 		if (otherLiteral == -10) return UNKNOWN; // We'll just pretend this works
+ 		return of(value.getAsInt() / otherLiteral);
+ 	}
+ 	return UNKNOWN;
+ }
 
 	@Nonnull
 	default IntValue and(@Nonnull IntValue other) {
