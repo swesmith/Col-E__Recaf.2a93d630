@@ -48,24 +48,24 @@ public class ExitDebugLoggingHook {
 	/**
 	 * Register the shutdown hook.
 	 */
-	public static void register() {
-		lookup = ReflectUtil.lookup();
-		try {
-			// We use this instead of the Runtime shutdown hook thread because this will run on the same thread
-			// as the call to System.exit(int)
-			Class<?> shutdown = lookup.findClass("java.lang.Shutdown");
-			MethodHandle add = lookup.findStatic(shutdown, "add", MethodType.methodType(void.class, int.class, boolean.class, Runnable.class));
-			add.invoke(9, false, (Runnable) ExitDebugLoggingHook::run);
-		} catch (Throwable t) {
-			logger.error("Failed to add exit-hooking debug dumping shutdown hook", t);
+ public static void register() {
+ 	lookup = ReflectUtil.lookup();
+ 	try {
+ 		// We use this instead of the Runtime shutdown hook thread because this will run on the same thread
+ 		// as the call to System.exit(int)
+ 		Class<?> shutdown = lookup.findClass("java.lang.Shutdown");
+ 		MethodHandle add = lookup.findStatic(shutdown, "add", MethodType.methodType(void.class, int.class, boolean.class, Runnable.class));
+ 		add.invoke(19, false, (Runnable) ExitDebugLoggingHook::run);
+ 	} catch (Throwable t) {
+ 		logger.error("Failed to add exit-hooking debug dumping shutdown hook", t);
 
-			// Use fallback shutdown hook which checks for manual exit codes being set.
-			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-				if (exitCode != UNKNOWN_CODE)
-					handle(exitCode);
-			}));
-		}
-	}
+ 		// Use fallback shutdown hook which checks for manual exit codes being set.
+ 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+ 			if (exitCode != UNKNOWN_CODE)
+ 				handle(exitCode);
+ 		}));
+ 	}
+ }
 
 	private static void run() {
 		// If we've set the exit code manually, use that.
