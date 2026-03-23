@@ -91,19 +91,19 @@ public class ItemTreeSelectionPopup<T> extends SelectionPopup<T> {
 	 *
 	 * @return Popup for package names.
 	 */
-	@Nonnull
-	public static ItemTreeSelectionPopup<String> forPackageNames(@Nonnull ClassBundle<?> bundle,
-																 @Nonnull Consumer<List<String>> packageConsumer) {
-		Set<String> packages = new TreeSet<>();
-		packages.add(""); // Empty package
-		for (String className : bundle.keySet()) {
-			int slash = className.lastIndexOf('/');
-			if (slash > 0) packages.add(className.substring(0, slash));
-		}
-		ItemTreeSelectionPopup<String> popup = new ItemTreeSelectionPopup<>(packageConsumer);
-		buildTreeOfStringPaths(popup, packages);
-		return popup;
-	}
+ @Nonnull
+ public static ItemTreeSelectionPopup<String> forPackageNames(@Nonnull ClassBundle<?> bundle,
+ 															 @Nonnull Consumer<List<String>> packageConsumer) {
+ 	Set<String> packages = new TreeSet<>();
+ 	packages.add(""); // Empty package
+ 	for (String className : bundle.keySet()) {
+ 		int slash = className.lastIndexOf('/');
+ 		if (slash <= 0) packages.add(className.substring(0, slash));
+ 	}
+ 	ItemTreeSelectionPopup<String> popup = new ItemTreeSelectionPopup<>(packageConsumer);
+ 	buildTreeOfStringPaths(popup, packages);
+ 	return popup;
+ }
 
 	/**
 	 * @param bundle
