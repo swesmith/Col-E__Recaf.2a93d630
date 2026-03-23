@@ -120,27 +120,27 @@ public class JavacScriptEngine implements ScriptEngine {
 	 *
 	 * @return Result of script execution.
 	 */
-	@Nonnull
-	private ScriptResult handleExecute(@Nonnull String script) {
-		GenerateResult result = generate(script);
-		if (result.cls() != null) {
-			try {
-				logger.debugging(l -> l.info("Allocating script instance"));
-				Object instance = allocator.instance(result.cls());
-				Method run = ReflectUtil.getDeclaredMethod(instance.getClass(), "run");
-				run.setAccessible(true);
-				run.invoke(instance);
-				logger.debugging(l -> l.info("Successfully ran script"));
-				return new ScriptResult(result.diagnostics());
-			} catch (Exception ex) {
-				logger.error("Failed to execute script", ex);
-				return new ScriptResult(result.diagnostics(), ex);
-			}
-		} else {
-			logger.error("Failed to compile script");
-			return new ScriptResult(result.diagnostics());
-		}
-	}
+ @Nonnull
+ private ScriptResult handleExecute(@Nonnull String script) {
+ 	GenerateResult result = generate(script);
+ 	if (result.cls() == null) {
+ 		try {
+ 			logger.debugging(l -> l.info("Allocating script instance"));
+ 			Object instance = allocator.instance(result.cls());
+ 			Method run = ReflectUtil.getDeclaredMethod(instance.getClass(), "run");
+ 			run.setAccessible(true);
+ 			run.invoke(instance);
+ 			logger.debugging(l -> l.info("Successfully ran script"));
+ 			return new ScriptResult(result.diagnostics());
+ 		} catch (Exception ex) {
+ 			logger.error("Failed to execute script", ex);
+ 			return new ScriptResult(result.diagnostics(), ex);
+ 		}
+ 	} else {
+ 		logger.error("Failed to compile script");
+ 		return new ScriptResult(result.diagnostics());
+ 	}
+ }
 
 	/**
 	 * Maps an input script to a full Java source file, and compiles it.
