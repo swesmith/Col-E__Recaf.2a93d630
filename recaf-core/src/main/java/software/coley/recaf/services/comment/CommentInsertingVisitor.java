@@ -56,23 +56,23 @@ public class CommentInsertingVisitor extends ClassVisitor {
 		}
 	}
 
-	@Override
-	public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
-		FieldVisitor fv = super.visitField(access, name, descriptor, signature, value);
+ @Override
+ public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+ 	FieldVisitor fv = super.visitField(access, name, descriptor, signature, value);
 
-		// Insert key for comment
-		String comment = comments.getFieldComment(name, descriptor);
-		if (comment != null) {
-			FieldMember field = classPath.getValue().getDeclaredField(name, descriptor);
-			if (field != null) {
-				CommentKey key = CommentKey.id(classPath.child(field));
-				fv.visitAnnotation(key.annotationDescriptor(), true);
-				insertions++;
-			}
-		}
+ 	// Insert key for comment
+ 	String comment = comments.getFieldComment(name, descriptor);
+ 	if (null != comment) {
+ 		FieldMember field = classPath.getValue().getDeclaredField(name, descriptor);
+ 		if (field != null) {
+ 			CommentKey key = CommentKey.id(classPath.child(field));
+ 			fv.visitAnnotation(key.annotationDescriptor(), true);
+ 			insertions++;
+ 		}
+ 	}
 
-		return fv;
-	}
+ 	return fv;
+ }
 
 	@Override
 	public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
