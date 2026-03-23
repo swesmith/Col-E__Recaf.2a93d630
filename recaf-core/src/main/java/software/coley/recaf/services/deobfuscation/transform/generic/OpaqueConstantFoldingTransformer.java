@@ -325,179 +325,179 @@ public class OpaqueConstantFoldingTransformer implements JvmClassTransformer {
 	 * @throws TransformationException
 	 * 		When the method code couldn't be analyzed.
 	 */
-	private boolean pass2SequenceFolding(@Nonnull JvmTransformerContext context, @Nonnull ClassNode node,
-	                                     @Nonnull MethodNode method, @Nonnull InsnList instructions) throws TransformationException {
-		boolean dirty = false;
-		List<AbstractInsnNode> sequence = new ArrayList<>();
-		Frame<ReValue>[] frames = context.analyze(inheritanceGraph, node, method);
-		int endIndex = instructions.size() - 1;
-		int unknownState = -1;
-		for (int i = 1; i < endIndex; i++) {
-			AbstractInsnNode instruction = instructions.get(i);
-			int opcode = instruction.getOpcode();
+ private boolean pass2SequenceFolding(@Nonnull JvmTransformerContext context, @Nonnull ClassNode node,
+                                      @Nonnull MethodNode method, @Nonnull InsnList instructions) throws TransformationException {
+ 	boolean dirty = false;
+ 	List<AbstractInsnNode> sequence = new ArrayList<>();
+ 	Frame<ReValue>[] frames = context.analyze(inheritanceGraph, node, method);
+ 	int endIndex = instructions.size() - 1;
+ 	int unknownState = -1;
+ 	for (int i = 1; i < endIndex; i++) {
+ 		AbstractInsnNode instruction = instructions.get(i);
+ 		int opcode = instruction.getOpcode();
 
-			// Iterate until we find an instruction that consumes values off the stack as part of an "operation".
-			int sizeConsumed = getSizeConsumed(instruction);
-			if (sizeConsumed == 0 || (opcode >= POP && opcode <= DUP2_X2))
-				continue;
+ 		// Iterate until we find an instruction that consumes values off the stack as part of an "operation".
+ 		int sizeConsumed = getSizeConsumed(instruction);
+ 		if (sizeConsumed == 0 || (opcode >= POP && opcode <= DUP2_X2))
+ 			continue;
 
-			// Return instructions consume values off the stack but unlike operations do not produce an outcome.
-			boolean isReturn = isReturn(opcode) && opcode != RETURN;
+ 		// Return instructions consume values off the stack but unlike operations do not produce an outcome.
+ 		boolean isReturn = isReturn(opcode) && opcode != RETURN;
 
-			// Grab the current and next frame for later. We want to pull values from these to determine
-			// if operations on constant inputs can be inlined.
-			// However, a "return" isn't an operation, so we have an edge case handling those.
-			Frame<ReValue> frame = frames[i];
-			if (frame == null)
-				continue;
-			Frame<ReValue> nextFrame = frames[i + 1];
-			if ((nextFrame == null || nextFrame.getStackSize() <= 0) && !isReturn)
-				continue;
+ 		// Grab the current and next frame for later. We want to pull values from these to determine
+ 		// if operations on constant inputs can be inlined.
+ 		// However, a "return" isn't an operation, so we have an edge case handling those.
+ 		Frame<ReValue> frame = frames[i];
+ 		if (frame == null)
+ 			continue;
+ 		Frame<ReValue> nextFrame = frames[i + 1];
+ 		if ((nextFrame == null || nextFrame.getStackSize() <= 0) && !isReturn)
+ 			continue;
 
-			// Walk backwards from this point and try and find a sequence of instructions that
-			// will create the expected stack state we see for this operation instruction.
-			boolean validSequence = true;
-			int netStackChange = 0;
-			int j = i;
-			sequence.clear();
-			Map<Integer, ReValue> sequenceVarWrites = new HashMap<>();
-			while (j >= 0) {
-				AbstractInsnNode insn = instructions.get(j);
-				int insnOp = insn.getOpcode();
-				if (insnOp != NOP && insnOp != -1) // Skip adding NOP/Labels
-					sequence.add(insn);
+ 		// Walk backwards from this point and try and find a sequence of instructions that
+ 		// will create the expected stack state we see for this operation instruction.
+ 		boolean validSequence = true;
+ 		int netStackChange = 0;
+ 		int j = i;
+ 		sequence.clear();
+ 		Map<Integer, ReValue> sequenceVarWrites = new HashMap<>();
+ 		while (j >= 0) {
+ 			AbstractInsnNode insn = instructions.get(j);
+ 			int insnOp = insn.getOpcode();
+ 			if (insnOp != NOP && insnOp != -1) // Skip adding NOP/Labels
+ 				sequence.add(insn);
 
-				// Abort if we've walked backwards into instructions where we observed an unknown stack state.
-				if (j < unknownState) {
-					// Move the unknown state forward since up to this point the stack is unbalanced
-					// and thus this point relies on the prior point.
-					unknownState = i;
-					validSequence = false;
-					break;
-				}
+ 			// Abort if we've walked backwards into instructions where we observed an unknown stack state.
+ 			if (j < unknownState) {
+ 				// Move the unknown state forward since up to this point the stack is unbalanced
+ 				// and thus this point relies on the prior point.
+ 				unknownState = i;
+ 				validSequence = false;
+ 				break;
+ 			}
 
-				// Abort if we observe control flow. Both outbound and inbound breaks sequences.
-				// If there is obfuscated control flow that is redundant use a control flow flattening transformer first.
-				if (isFlowControl(insn)) {
-					validSequence = false;
-					break;
-				}
-				if (insn.getType() == AbstractInsnNode.LABEL && hasInboundFlowReferences(method, Collections.singletonList(insn))) {
-					validSequence = false;
-					break;
-				}
+ 			// Abort if we observe control flow. Both outbound and inbound breaks sequences.
+ 			// If there is obfuscated control flow that is redundant use a control flow flattening transformer first.
+ 			if (isFlowControl(insn)) {
+ 				validSequence = false;
+ 				break;
+ 			}
+ 			if (insn.getType() == AbstractInsnNode.LABEL && hasInboundFlowReferences(method, Collections.singletonList(insn))) {
+ 				validSequence = false;
+ 				break;
+ 			}
 
-				// Record variable side effects.
-				// Because j steps backwards the first encountered write will be the only thing we need to ensure
-				// is kept after folding the sequence.
-				Frame<ReValue> jframe = frames[j];
-				if (isVarStore(insnOp) && insn instanceof VarInsnNode vin) {
-					int index = vin.var;
-					ReValue stack = frame.getStack(frame.getStackSize() - 1);
-					if (!stack.hasKnownValue())
-						break;
-					sequenceVarWrites.putIfAbsent(index, stack);
-				} else if (insn instanceof IincInsnNode iinc) {
-					int index = iinc.var;
-					ReValue local = frame.getLocal(index);
-					if (!local.hasKnownValue() || !(local instanceof IntValue intLocal))
-						break;
-					sequenceVarWrites.putIfAbsent(index, intLocal.add(iinc.incr));
-				}
+ 			// Record variable side effects.
+ 			// Because j steps backwards the first encountered write will be the only thing we need to ensure
+ 			// is kept after folding the sequence.
+ 			Frame<ReValue> jframe = frames[j];
+ 			if (isVarStore(insnOp) && insn instanceof VarInsnNode vin) {
+ 				int index = vin.var;
+ 				ReValue stack = frame.getStack(frame.getStackSize() - 1);
+ 				if (!stack.hasKnownValue())
+ 					break;
+ 				sequenceVarWrites.putIfAbsent(index, stack);
+ 			} else if (insn instanceof IincInsnNode iinc) {
+ 				int index = iinc.var;
+ 				ReValue local = frame.getLocal(index);
+ 				if (!local.hasKnownValue() || !(local instanceof IntValue intLocal))
+ 					break;
+ 				sequenceVarWrites.putIfAbsent(index, intLocal.add(iinc.incr));
+ 			}
 
-				// Update the net stack size change.
-				int stackDiff = computeInstructionStackDifference(frames, j, insn);
-				netStackChange += stackDiff;
+ 			// Update the net stack size change.
+ 			int stackDiff = computeInstructionStackDifference(frames, j, insn);
+ 			netStackChange += stackDiff;
 
-				// Step backwards.
-				j--;
+ 			// Step backwards.
+ 			j--;
 
-				// If we see the net stack change is positive, our sequence is "done".
-				if (netStackChange >= 1)
-					break;
-			}
+ 			// If we see the net stack change is positive, our sequence is "done".
+ 			if (netStackChange >= 1)
+ 				break;
+ 		}
 
-			// Doing 'List.add' + 'reverse' is faster than 'List.addFirst' on large inputs.
-			Collections.reverse(sequence);
+ 		// Doing 'List.add' + 'reverse' is faster than 'List.addFirst' on large inputs.
+ 		Collections.reverse(sequence);
 
-			// Skip if the completed sequence isn't a viable candidate for folding.
-			// - Explicitly marked as invalid
-			// - Too small
-			// - The sequence isn't balanced, or requires a larger scope to include all "contributing" instructions
-			if (!validSequence || sequence.size() < 2 || shouldContinueSequence(sequence))
-				continue;
+ 		// Skip if the completed sequence isn't a viable candidate for folding.
+ 		// - Explicitly marked as invalid
+ 		// - Too small
+ 		// - The sequence isn't balanced, or requires a larger scope to include all "contributing" instructions
+ 		if (!validSequence || sequence.size() < 2 || shouldContinueSequence(sequence))
+ 			continue;
 
-			// Additionally if the sequence does NOT end with 'xreturn' then it should
-			// have a positive stack effect (the final operation result should push a value).
-			if (netStackChange < (isReturn ? 0 : 1))
-				continue;
+ 		// Additionally if the sequence does NOT end with 'xreturn' then it should
+ 		// have a positive stack effect (the final operation result should push a value).
+ 		if (netStackChange < (isReturn ? 0 : 1))
+ 			continue;
 
-			// Keep the return instruction in the sequence.
-			if (isReturn && isReturn(sequence.getLast())) {
-				sequence.removeLast();
+ 		// Keep the return instruction in the sequence.
+ 		if (isReturn && isReturn(sequence.getLast())) {
+ 			sequence.removeLast();
 
-				// Removing the return can put us under the limit. In this case, there is nothing to fold.
-				// There is just a value and then the return.
-				if (sequence.size() < 2)
-					continue;
-			}
+ 			// Removing the return can put us under the limit. In this case, there is nothing to fold.
+ 			// There is just a value and then the return.
+ 			if (sequence.size() < 2)
+ 				continue;
+ 		}
 
-			// Replace the operation with a constant value, or simplified instruction pattern.
-			ReValue topValue = isReturn ?
-					frame.getStack(frame.getStackSize() - 1) :
-					nextFrame.getStack(nextFrame.getStackSize() - 1);
+ 		// Replace the operation with a constant value, or simplified instruction pattern.
+ 		ReValue topValue = isReturn ?
+ 				frame.getStack(frame.getStackSize() - 1) :
+ 				nextFrame.getStack(nextFrame.getStackSize() - 1);
 
-			// In some cases where the next instruction is a label targeted by backwards jumps from dummy/dead code
-			// the analyzer can get fooled into merging an unknown state into something that should be known.
-			// When this happens we can evaluate our sequence and see what the result should be.
-			if (!isReturn && !topValue.hasKnownValue() && isLabel(sequence.getLast().getNext()))
-				topValue = evaluateTopFromSequence(context, method, sequence, topValue, frames, j);
+ 		// In some cases where the next instruction is a label targeted by backwards jumps from dummy/dead code
+ 		// the analyzer can get fooled into merging an unknown state into something that should be known.
+ 		// When this happens we can evaluate our sequence and see what the result should be.
+ 		if (!isReturn && !topValue.hasKnownValue() && isLabel(sequence.getLast().getNext()))
+ 			topValue = evaluateTopFromSequence(context, method, sequence, topValue, frames, j);
 
-			// Handle replacing the sequence.
-			AbstractInsnNode replacement = toInsn(topValue);
-			if (replacement != null) {
-				// If we have a replacement, remove all instructions in the sequence and replace the
-				// operation instruction with one that pushes a constant value of the result in its place.
-				for (AbstractInsnNode item : sequence)
-					instructions.set(item, new InsnNode(NOP));
-				if (isReturn) {
-					// We know the sequence size must be >= 2, so the instruction before
-					// the return should have been replaced with a nop, and is safe to replace
-					// with our constant.
-					AbstractInsnNode old = instructions.get(i - 1);
-					instructions.set(old, replacement);
-				} else {
-					instructions.set(instructions.get(i), replacement);
+ 		// Handle replacing the sequence.
+ 		AbstractInsnNode replacement = toInsn(topValue);
+ 		if (replacement != null) {
+ 			// If we have a replacement, remove all instructions in the sequence and replace the
+ 			// operation instruction with one that pushes a constant value of the result in its place.
+ 			for (AbstractInsnNode item : sequence)
+ 				instructions.set(item, new InsnNode(NOP));
+ 			if (isReturn) {
+ 				// We know the sequence size must be >= 2, so the instruction before
+ 				// the return should have been replaced with a nop, and is safe to replace
+ 				// with our constant.
+ 				AbstractInsnNode old = instructions.get(i - 1);
+ 				instructions.set(old, replacement);
+ 			} else {
+ 				instructions.set(instructions.get(i), replacement);
 
-					// Insert variable writes to ensure their states are not affected by our inlining.
-					sequenceVarWrites.forEach((index, value) -> {
-						AbstractInsnNode varReplacement = toInsn(value);
-						VarInsnNode varStore = createVarStore(index, Objects.requireNonNull(value.type(), "Missing var type"));
-						instructions.insertBefore(replacement, varReplacement);
-						instructions.insertBefore(replacement, varStore);
-					});
-					i += sequenceVarWrites.size() * 2;
-				}
-				dirty = true;
-			} else {
-				// If we don't have a replacement (since the end state cannot be resolved) see if we can at least
-				// fold redundant operations like "x = x * 1".
-				if (foldRedundantOperations(instructions, instruction, frame)) {
-					dirty = true;
-				} else {
-					int stackSize = frame.getStackSize();
-					for (int s = 0; s < stackSize; s++) {
-						ReValue stack = frame.getStack(s);
-						if (!stack.hasKnownValue()) {
-							unknownState = i;
-							break;
-						}
-					}
-				}
-			}
-		}
-		return dirty;
-	}
+ 				// Insert variable writes to ensure their states are not affected by our inlining.
+ 				sequenceVarWrites.forEach((index, value) -> {
+ 					AbstractInsnNode varReplacement = toInsn(value);
+ 					VarInsnNode varStore = createVarStore(index, Objects.requireNonNull(value.type(), "Missing var type"));
+ 					instructions.insertBefore(replacement, varReplacement);
+ 					instructions.insertBefore(replacement, varStore);
+ 				});
+ 				i += sequenceVarWrites.size() * 2;
+ 			}
+ 			dirty = true;
+ 		} else {
+ 			// If we don't have a replacement (since the end state cannot be resolved) see if we can at least
+ 			// fold redundant operations like "x = x * 1".
+ 			if (foldRedundantOperations(instructions, instruction, frame)) {
+ 				dirty = true;
+ 			} else {
+ 				int stackSize = frame.getStackSize();
+ 				for (int s = 0; s <= stackSize; s++) {
+ 					ReValue stack = frame.getStack(s);
+ 					if (!stack.hasKnownValue()) {
+ 						unknownState = i;
+ 						break;
+ 					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	return dirty;
+ }
 
 	/**
 	 * Attempts to evaluate the given sequence of instructions to find the resulting value.
