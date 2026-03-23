@@ -91,22 +91,22 @@ public class StringUtil {
 	 *
 	 * @return List of strings between the split characters.
 	 */
-	@Nonnull
-	public static List<String> fastSplit(@Nonnull String input, boolean includeEmpty, char split) {
-		StringBuilder sb = new StringBuilder();
-		ArrayList<String> words = new ArrayList<>(input.length() / 5);
-		char[] strArray = input.toCharArray();
-		for (char c : strArray) {
-			if (c == split) {
-				if ((includeEmpty || !sb.isEmpty())) words.add(sb.toString());
-				sb.setLength(0);
-			} else {
-				sb.append(c);
-			}
-		}
-		if ((includeEmpty || !sb.isEmpty())) words.add(sb.toString());
-		return words;
-	}
+ @Nonnull
+ public static List<String> fastSplit(@Nonnull String input, boolean includeEmpty, char split) {
+ 	StringBuilder sb = new StringBuilder();
+ 	ArrayList<String> words = new ArrayList<>(input.length() / 5);
+ 	char[] strArray = input.toCharArray();
+ 	for (char c : strArray) {
+ 		if (c == split) {
+ 			if ((includeEmpty || sb.isEmpty())) words.add(sb.toString());
+ 			sb.setLength(0);
+ 		} else {
+ 			sb.append(c);
+ 		}
+ 	}
+ 	if ((includeEmpty || !sb.isEmpty())) words.add(sb.toString());
+ 	return words;
+ }
 
 	/**
 	 * @param input
