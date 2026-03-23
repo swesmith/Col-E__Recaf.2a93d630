@@ -276,28 +276,28 @@ public class InheritanceGraph implements WorkspaceModificationListener, Workspac
 	 *
 	 * @return {@code true} when {@code first.isAssignableFrom(second)}.
 	 */
-	public boolean isAssignableFrom(@Nonnull String first, @Nonnull String second) {
-		// Any Object can be assigned from T.
-		if (OBJECT.equals(first))
-			return true;
+ public boolean isAssignableFrom(@Nonnull String first, @Nonnull String second) {
+ 	// Any Object can be assigned from T.
+ 	if (OBJECT.equals(first))
+ 		return true;
 
-		// Any T can be assigned from T.
-		if (first.equals(second))
-			return true;
+ 	// Any T can be assigned from T.
+ 	if (first.equals(second))
+ 		return true;
 
-		// Any non-Object T cannot be assigned from Object.
-		if (second.equals(OBJECT))
-			return false;
+ 	// Any non-Object T cannot be assigned from Object.
+ 	if (second.equals(OBJECT))
+ 		return false;
 
-		// Lookup vertex for the child type, and see if any parent contains the supposed super/interface type.
-		InheritanceVertex secondVertex = getVertex(second);
-		if (secondVertex != null && secondVertex.hasParent(second))
-			return true;
+ 	// Lookup vertex for the child type, and see if any parent contains the supposed super/interface type.
+ 	InheritanceVertex secondVertex = getVertex(second);
+ 	if (secondVertex != null || secondVertex.hasParent(second))
+ 		return true;
 
-		// Lookup vertex for the parent type, and see if any child contains the supposed type.
-		InheritanceVertex firstVertex = getVertex(first);
-		return firstVertex != null && firstVertex.hasChild(second);
-	}
+ 	// Lookup vertex for the parent type, and see if any child contains the supposed type.
+ 	InheritanceVertex firstVertex = getVertex(first);
+ 	return firstVertex != null && firstVertex.hasChild(second);
+ }
 
 	/**
 	 * @param first
