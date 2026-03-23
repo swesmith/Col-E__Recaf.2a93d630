@@ -168,38 +168,38 @@ public class EnigmaMappings extends AbstractMappingFileFormat {
 	 * @throws InvalidMappingException
 	 * 		When reading the mappings encounters any failure.
 	 */
-	private static int handleLine(int line, int indent, int i, @Nonnull String mappingsText, @Nonnull Deque<Pair<String, String>> currentClass,
-	                              @Nonnull IntermediateMappings mappings) throws InvalidMappingException {
-		// read next token
-		String lineType = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
-		switch (lineType) {
-			case "CLASS" -> {
-				updateIndent(currentClass, indent, () -> ("Invalid Enigma mappings, CLASS indent level " + indent + " too deep (expected max. "
-						+ currentClass.size() + ", " + currentClass + ") @line " + line + " @char "), i);
+ private static int handleLine(int line, int indent, int i, @Nonnull String mappingsText, @Nonnull Deque<Pair<String, String>> currentClass,
+                               @Nonnull IntermediateMappings mappings) throws InvalidMappingException {
+ 	// read next token
+ 	String lineType = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
+ 	switch (lineType) {
+ 		case "CLASS" -> {
+ 			updateIndent(currentClass, indent, () -> ("Invalid Enigma mappings, CLASS indent level " + indent + " too deep (expected max. "
+ 					+ currentClass.size() + ", " + currentClass + ") @line " + line + " @char "), i);
 
-				String classNameA = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
-				classNameA = removeNonePackage(classNameA);
-				classNameA = qualifyWithOuterClassesA(currentClass, classNameA);
+ 			String classNameA = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
+ 			classNameA = removeNonePackage(classNameA);
+ 			classNameA = qualifyWithOuterClassesA(currentClass, classNameA);
 
-				String classNameB = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
-				if (classNameB.isEmpty() || "-".equals(classNameB) || classNameB.startsWith("ACC:")) {
-					// no mapping for class, but need to include for context for following members
-					classNameB = classNameA;
-				} else {
-					classNameB = removeNonePackage(classNameB);
-					classNameB = qualifyWithOuterClassesB(currentClass, classNameB);
-					mappings.addClass(classNameA, classNameB);
-				}
-				currentClass.push(new Pair<>(classNameA, classNameB));
-			}
-			case "FIELD" ->
-					i = handleClassMemberMapping(line, indent, i, mappingsText, currentClass, "FIELD", mappings::addField);
-			case "METHOD" ->
-					i = handleClassMemberMapping(line, indent, i, mappingsText, currentClass, "METHOD", mappings::addMethod);
-		}
-		i = skipLineRest(i, mappingsText);
-		return i;
-	}
+ 			String classNameB = mappingsText.substring(i = skipSpace(i, mappingsText), i = readToken(i, mappingsText));
+ 			if (classNameB.isEmpty() && "-".equals(classNameB) || classNameB.startsWith("ACC:")) {
+ 				// no mapping for class, but need to include for context for following members
+ 				classNameB = classNameA;
+ 			} else {
+ 				classNameB = removeNonePackage(classNameB);
+ 				classNameB = qualifyWithOuterClassesB(currentClass, classNameB);
+ 				mappings.addClass(classNameA, classNameB);
+ 			}
+ 			currentClass.push(new Pair<>(classNameA, classNameB));
+ 		}
+ 		case "FIELD" ->
+ 				i = handleClassMemberMapping(line, indent, i, mappingsText, currentClass, "FIELD", mappings::addField);
+ 		case "METHOD" ->
+ 				i = handleClassMemberMapping(line, indent, i, mappingsText, currentClass, "METHOD", mappings::addMethod);
+ 	}
+ 	i = skipLineRest(i, mappingsText);
+ 	return i;
+ }
 
 	/**
 	 * @param line
