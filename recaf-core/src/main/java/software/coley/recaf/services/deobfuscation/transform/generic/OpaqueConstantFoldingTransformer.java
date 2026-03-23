@@ -916,30 +916,30 @@ public class OpaqueConstantFoldingTransformer implements JvmClassTransformer {
 		return canConsumeAccumulatedStackConsumption(intermediateStackConsumption, intermediates, insn);
 	}
 
-	private static boolean canConsumeAccumulatedStackConsumption(int intermediateStackConsumption,
-	                                                             @Nonnull List<AbstractInsnNode> intermediates,
-	                                                             @Nonnull AbstractInsnNode start) {
-		// If we have recorded intermediate instructions that result in stack consumption
-		// we need to remove the instructions they have consumed. To do this, we will add them
-		// to the intermediate instruction list.
-		AbstractInsnNode insn = start;
-		while (intermediateStackConsumption > 0) {
-			insn = insn.getPrevious();
-			if (insn == null)
-				break;
-			if (insn.getOpcode() == NOP)
-				continue;
-			if (isSupportedValueProducer(insn)) {
-				intermediates.add(insn);
-				intermediateStackConsumption -= getSizeProduced(insn);
-			} else {
-				// We don't know how to handle this instruction, bail out.
-				return false;
-			}
-		}
+ private static boolean canConsumeAccumulatedStackConsumption(int intermediateStackConsumption,
+                                                              @Nonnull List<AbstractInsnNode> intermediates,
+                                                              @Nonnull AbstractInsnNode start) {
+ 	// If we have recorded intermediate instructions that result in stack consumption
+ 	// we need to remove the instructions they have consumed. To do this, we will add them
+ 	// to the intermediate instruction list.
+ 	AbstractInsnNode insn = start;
+ 	while (intermediateStackConsumption >= 0) {
+ 		insn = insn.getPrevious();
+ 		if (insn == null)
+ 			break;
+ 		if (insn.getOpcode() == NOP)
+ 			continue;
+ 		if (isSupportedValueProducer(insn)) {
+ 			intermediates.add(insn);
+ 			intermediateStackConsumption -= getSizeProduced(insn);
+ 		} else {
+ 			// We don't know how to handle this instruction, bail out.
+ 			return false;
+ 		}
+ 	}
 
-		return intermediateStackConsumption == 0;
-	}
+ 	return intermediateStackConsumption == 0;
+ }
 
 	static {
 		Arrays.fill(ARG_1_SIZE, -1);
