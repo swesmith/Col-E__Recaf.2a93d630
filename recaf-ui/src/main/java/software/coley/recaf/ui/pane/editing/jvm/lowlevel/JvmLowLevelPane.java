@@ -295,502 +295,502 @@ public class JvmLowLevelPane extends BorderPane implements ClassNavigable, Updat
 		return child;
 	}
 
-	@Nonnull
-	private ClassItem addAttribute(@Nonnull ClassItem parent, @Nonnull AttributeHolder holder, @Nonnull Attribute attribute) {
-		ClassItem child = parent.item(attribute.getName().getText(), attribute,
-				i -> switch (i) {
-					case AnnotationDefaultAttribute attr -> elementValueToString(attr.getElementValue());
-					case AnnotationsAttribute attr -> "[" + attr.getAnnotations().size() + "]";
-					case BootstrapMethodsAttribute attr -> "[" + attr.getBootstrapMethods().size() + "]";
-					case CharacterRangeTableAttribute attr -> "[" + attr.getCharacterRangeTable().size() + "]";
-					case CodeAttribute attr -> "maxLocals=" + attr.getMaxLocals() + ", maxStack=" + attr.getMaxStack()
-							+ ", instructions[" + attr.getInstructions().size() + "]";
-					case CompilationIdAttribute attr -> attr.getCompilationId().getText();
-					case ConstantValueAttribute attr -> cpToString(attr.getConstantValue());
-					case DefaultAttribute attr -> {
-						byte[] slice = Arrays.copyOf(attr.getData(), Math.min(16, attr.getData().length));
-						StringBuilder sb = new StringBuilder();
-						for (byte b : slice)
-							sb.append(HexUtil.strFormat00(b)).append(' ');
-						yield sb.toString().trim();
-					}
-					case DeprecatedAttribute attr -> "";
-					case EnclosingMethodAttribute attr -> {
-						CpClass classEntry = attr.getClassEntry();
-						CpNameType methodEntry = attr.getMethodEntry();
-						String owner = classEntry.getName().getText();
-						if (methodEntry != null) {
-							String methodName = methodEntry.getName().getText();
-							String methodType = methodEntry.getType().getText();
-							yield owner + "." + memberDisplay.getMethodDisplay(methodName, methodType);
-						}
-						yield owner;
-					}
-					case ExceptionsAttribute attr -> "[" + attr.getExceptionTable().size() + "]";
-					case InnerClassesAttribute attr -> "[" + attr.getInnerClasses().size() + "]";
-					case LineNumberTableAttribute attr -> "[" + attr.getEntries().size() + "]";
-					case LocalVariableTableAttribute attr -> "[" + attr.getEntries().size() + "]";
-					case LocalVariableTypeTableAttribute attr -> "[" + attr.getEntries().size() + "]";
-					case MethodParametersAttribute attr -> "[" + attr.getParameters().size() + "]";
-					case ModuleAttribute attr -> attr.getModule().getName().getText();
-					case ModuleHashesAttribute attr -> attr.getAlgorithmName().getText();
-					case ModuleMainClassAttribute attr -> attr.getMainClass().getName().getText();
-					case ModulePackagesAttribute attr -> "[" + attr.getPackages().size() + "]";
-					case ModuleResolutionAttribute attr -> "mask=" + Integer.toBinaryString(attr.getFlags());
-					case ModuleTargetAttribute attr -> attr.getPlatformName().getText();
-					case NestHostAttribute attr -> attr.getHostClass().getName().getText();
-					case NestMembersAttribute attr -> "[" + attr.getMemberClasses().size() + "]";
-					case ParameterAnnotationsAttribute attr -> "[" + attr.getParameterAnnotations().size() + "]";
-					case PermittedClassesAttribute attr -> "[" + attr.getClasses().size() + "]";
-					case RecordAttribute attr -> "[" + attr.getComponents().size() + "]";
-					case SignatureAttribute attr -> attr.getSignature().getText();
-					case SourceDebugExtensionAttribute attr -> {
-						byte[] slice = Arrays.copyOf(attr.getDebugExtension(), Math.min(16, attr.getDebugExtension().length));
-						StringBuilder sb = new StringBuilder();
-						for (byte b : slice)
-							sb.append(HexUtil.strFormat00(b)).append(' ');
-						yield sb.toString().trim();
-					}
-					case SourceFileAttribute attr -> attr.getSourceFilename().getText();
-					case SourceIdAttribute attr -> attr.getSourceId().getText();
-					case StackMapTableAttribute attr -> "[" + attr.getFrames().size() + "]";
-					case SyntheticAttribute attr -> "";
-				},
-				i -> switch (i) {
-					case AnnotationDefaultAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
-					case AnnotationsAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
-					case BootstrapMethodsAttribute attr -> new FontIconView(CarbonIcons.CODE);
-					case CharacterRangeTableAttribute attr -> new FontIconView(CarbonIcons.QUERY_QUEUE);
-					case CodeAttribute attr -> new FontIconView(CarbonIcons.CODE);
-					case CompilationIdAttribute attr -> new FontIconView(CarbonIcons.LICENSE_MAINTENANCE);
-					case ConstantValueAttribute attr -> new FontIconView(CarbonIcons.OPERATION);
-					case DefaultAttribute attr -> new FontIconView(CarbonIcons.UNKNOWN_FILLED);
-					case DeprecatedAttribute attr -> new FontIconView(CarbonIcons.WARNING_ALT_FILLED, Color.YELLOW);
-					case EnclosingMethodAttribute attr -> {
-						CpClass classEntry = attr.getClassEntry();
-						CpNameType methodEntry = attr.getMethodEntry();
-						String owner = classEntry.getName().getText();
-						if (methodEntry != null) {
-							String methodName = methodEntry.getName().getText();
-							String methodType = methodEntry.getType().getText();
-							yield memberGraphic(owner, methodName, methodType);
-						} else {
-							yield classGraphic(owner);
-						}
-					}
-					case ExceptionsAttribute attr -> new FontIconView(CarbonIcons.ERROR_FILLED, Color.RED);
-					case InnerClassesAttribute attr -> new FontIconView(CarbonIcons.COPY);
-					case LineNumberTableAttribute attr -> new FontIconView(CarbonIcons.SPINE_LABEL);
-					case LocalVariableTableAttribute attr -> new FontIconView(CarbonIcons.SIGMA);
-					case LocalVariableTypeTableAttribute attr -> new FontIconView(CarbonIcons.SIGMA);
-					case MethodParametersAttribute attr -> new FontIconView(CarbonIcons.LETTER_PP);
-					case ModuleAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
-					case ModuleHashesAttribute attr -> new FontIconView(CarbonIcons.LOCKED);
-					case ModuleMainClassAttribute attr -> classGraphic(attr.getMainClass().getName().getText());
-					case ModulePackagesAttribute attr -> Icons.getIconView(Icons.FOLDER_PACKAGE);
-					case ModuleResolutionAttribute attr -> new FontIconView(CarbonIcons.SEARCH);
-					case ModuleTargetAttribute attr -> new FontIconView(CarbonIcons.LAPTOP);
-					case NestHostAttribute attr -> classGraphic(attr.getHostClass().getName().getText());
-					case NestMembersAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
-					case ParameterAnnotationsAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
-					case PermittedClassesAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
-					case RecordAttribute attr -> new FontIconView(CarbonIcons.LIST_BOXES);
-					case SignatureAttribute attr -> {
-						String text = attr.getSignature().getText();
-						yield memberGraphic(null, !text.isEmpty() && text.charAt(0) == '(');
-					}
-					case SourceDebugExtensionAttribute attr -> new FontIconView(CarbonIcons.DEBUG);
-					case SourceFileAttribute attr -> new FontIconView(CarbonIcons.CHAT);
-					case SourceIdAttribute attr -> new FontIconView(CarbonIcons.LICENSE_MAINTENANCE);
-					case StackMapTableAttribute attr -> new FontIconView(CarbonIcons.CHART_STACKED);
-					case SyntheticAttribute attr -> new FontIconView(CarbonIcons.SETTINGS);
-				},
-				i -> null);
+ @Nonnull
+ private ClassItem addAttribute(@Nonnull ClassItem parent, @Nonnull AttributeHolder holder, @Nonnull Attribute attribute) {
+ 	ClassItem child = parent.item(attribute.getName().getText(), attribute,
+ 			i -> switch (i) {
+ 				case AnnotationDefaultAttribute attr -> elementValueToString(attr.getElementValue());
+ 				case AnnotationsAttribute attr -> "[" + attr.getAnnotations().size() + "]";
+ 				case BootstrapMethodsAttribute attr -> "[" + attr.getBootstrapMethods().size() + "]";
+ 				case CharacterRangeTableAttribute attr -> "[" + attr.getCharacterRangeTable().size() + "]";
+ 				case CodeAttribute attr -> "maxLocals=" + attr.getMaxLocals() + ", maxStack=" + attr.getMaxStack()
+ 						+ ", instructions[" + attr.getInstructions().size() + "]";
+ 				case CompilationIdAttribute attr -> attr.getCompilationId().getText();
+ 				case ConstantValueAttribute attr -> cpToString(attr.getConstantValue());
+ 				case DefaultAttribute attr -> {
+ 					byte[] slice = Arrays.copyOf(attr.getData(), Math.min(16, attr.getData().length));
+ 					StringBuilder sb = new StringBuilder();
+ 					for (byte b : slice)
+ 						sb.append(HexUtil.strFormat00(b)).append(' ');
+ 					yield sb.toString().trim();
+ 				}
+ 				case DeprecatedAttribute attr -> "";
+ 				case EnclosingMethodAttribute attr -> {
+ 					CpClass classEntry = attr.getClassEntry();
+ 					CpNameType methodEntry = attr.getMethodEntry();
+ 					String owner = classEntry.getName().getText();
+ 					if (methodEntry != null) {
+ 						String methodName = methodEntry.getName().getText();
+ 						String methodType = methodEntry.getType().getText();
+ 						yield owner + "." + memberDisplay.getMethodDisplay(methodName, methodType);
+ 					}
+ 					yield owner;
+ 				}
+ 				case ExceptionsAttribute attr -> "[" + attr.getExceptionTable().size() + "]";
+ 				case InnerClassesAttribute attr -> "[" + attr.getInnerClasses().size() + "]";
+ 				case LineNumberTableAttribute attr -> "[" + attr.getEntries().size() + "]";
+ 				case LocalVariableTableAttribute attr -> "[" + attr.getEntries().size() + "]";
+ 				case LocalVariableTypeTableAttribute attr -> "[" + attr.getEntries().size() + "]";
+ 				case MethodParametersAttribute attr -> "[" + attr.getParameters().size() + "]";
+ 				case ModuleAttribute attr -> attr.getModule().getName().getText();
+ 				case ModuleHashesAttribute attr -> attr.getAlgorithmName().getText();
+ 				case ModuleMainClassAttribute attr -> attr.getMainClass().getName().getText();
+ 				case ModulePackagesAttribute attr -> "[" + attr.getPackages().size() + "]";
+ 				case ModuleResolutionAttribute attr -> "mask=" + Integer.toBinaryString(attr.getFlags());
+ 				case ModuleTargetAttribute attr -> attr.getPlatformName().getText();
+ 				case NestHostAttribute attr -> attr.getHostClass().getName().getText();
+ 				case NestMembersAttribute attr -> "[" + attr.getMemberClasses().size() + "]";
+ 				case ParameterAnnotationsAttribute attr -> "[" + attr.getParameterAnnotations().size() + "]";
+ 				case PermittedClassesAttribute attr -> "[" + attr.getClasses().size() + "]";
+ 				case RecordAttribute attr -> "[" + attr.getComponents().size() + "]";
+ 				case SignatureAttribute attr -> attr.getSignature().getText();
+ 				case SourceDebugExtensionAttribute attr -> {
+ 					byte[] slice = Arrays.copyOf(attr.getDebugExtension(), Math.min(16, attr.getDebugExtension().length));
+ 					StringBuilder sb = new StringBuilder();
+ 					for (byte b : slice)
+ 						sb.append(HexUtil.strFormat00(b)).append(' ');
+ 					yield sb.toString().trim();
+ 				}
+ 				case SourceFileAttribute attr -> attr.getSourceFilename().getText();
+ 				case SourceIdAttribute attr -> attr.getSourceId().getText();
+ 				case StackMapTableAttribute attr -> "[" + attr.getFrames().size() + "]";
+ 				case SyntheticAttribute attr -> "";
+ 			},
+ 			i -> switch (i) {
+ 				case AnnotationDefaultAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
+ 				case AnnotationsAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
+ 				case BootstrapMethodsAttribute attr -> new FontIconView(CarbonIcons.CODE);
+ 				case CharacterRangeTableAttribute attr -> new FontIconView(CarbonIcons.QUERY_QUEUE);
+ 				case CodeAttribute attr -> new FontIconView(CarbonIcons.CODE);
+ 				case CompilationIdAttribute attr -> new FontIconView(CarbonIcons.LICENSE_MAINTENANCE);
+ 				case ConstantValueAttribute attr -> new FontIconView(CarbonIcons.OPERATION);
+ 				case DefaultAttribute attr -> new FontIconView(CarbonIcons.UNKNOWN_FILLED);
+ 				case DeprecatedAttribute attr -> new FontIconView(CarbonIcons.WARNING_ALT_FILLED, Color.YELLOW);
+ 				case EnclosingMethodAttribute attr -> {
+ 					CpClass classEntry = attr.getClassEntry();
+ 					CpNameType methodEntry = attr.getMethodEntry();
+ 					String owner = classEntry.getName().getText();
+ 					if (methodEntry != null) {
+ 						String methodName = methodEntry.getName().getText();
+ 						String methodType = methodEntry.getType().getText();
+ 						yield memberGraphic(owner, methodName, methodType);
+ 					} else {
+ 						yield classGraphic(owner);
+ 					}
+ 				}
+ 				case ExceptionsAttribute attr -> new FontIconView(CarbonIcons.ERROR_FILLED, Color.RED);
+ 				case InnerClassesAttribute attr -> new FontIconView(CarbonIcons.COPY);
+ 				case LineNumberTableAttribute attr -> new FontIconView(CarbonIcons.SPINE_LABEL);
+ 				case LocalVariableTableAttribute attr -> new FontIconView(CarbonIcons.SIGMA);
+ 				case LocalVariableTypeTableAttribute attr -> new FontIconView(CarbonIcons.SIGMA);
+ 				case MethodParametersAttribute attr -> new FontIconView(CarbonIcons.LETTER_PP);
+ 				case ModuleAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
+ 				case ModuleHashesAttribute attr -> new FontIconView(CarbonIcons.LOCKED);
+ 				case ModuleMainClassAttribute attr -> classGraphic(attr.getMainClass().getName().getText());
+ 				case ModulePackagesAttribute attr -> Icons.getIconView(Icons.FOLDER_PACKAGE);
+ 				case ModuleResolutionAttribute attr -> new FontIconView(CarbonIcons.SEARCH);
+ 				case ModuleTargetAttribute attr -> new FontIconView(CarbonIcons.LAPTOP);
+ 				case NestHostAttribute attr -> classGraphic(attr.getHostClass().getName().getText());
+ 				case NestMembersAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
+ 				case ParameterAnnotationsAttribute attr -> Icons.getIconView(Icons.ANNOTATION);
+ 				case PermittedClassesAttribute attr -> new FontIconView(CarbonIcons.CATEGORIES);
+ 				case RecordAttribute attr -> new FontIconView(CarbonIcons.LIST_BOXES);
+ 				case SignatureAttribute attr -> {
+ 					String text = attr.getSignature().getText();
+ 					yield memberGraphic(null, !text.isEmpty() && text.charAt(0) == '(');
+ 				}
+ 				case SourceDebugExtensionAttribute attr -> new FontIconView(CarbonIcons.DEBUG);
+ 				case SourceFileAttribute attr -> new FontIconView(CarbonIcons.CHAT);
+ 				case SourceIdAttribute attr -> new FontIconView(CarbonIcons.LICENSE_MAINTENANCE);
+ 				case StackMapTableAttribute attr -> new FontIconView(CarbonIcons.CHART_STACKED);
+ 				case SyntheticAttribute attr -> new FontIconView(CarbonIcons.SETTINGS);
+ 			},
+ 			i -> null);
 
-		switch (attribute) {
-			case AnnotationDefaultAttribute attr -> {
-				addElementValue(child, "Default value", attr.getElementValue());
-			}
-			case AnnotationsAttribute attr -> {
-				List<Annotation> annotations = attr.getAnnotations();
-				for (int i = 0; i < annotations.size(); i++) {
-					Annotation annotation = annotations.get(i);
-					addAnnotation(child, "[" + i + "]", annotation);
-				}
-			}
-			case BootstrapMethodsAttribute attr -> {
-				List<BootstrapMethodsAttribute.BootstrapMethod> bootstrapMethods = attr.getBootstrapMethods();
-				for (int j = 0; j < bootstrapMethods.size(); j++) {
-					BootstrapMethodsAttribute.BootstrapMethod bsm = bootstrapMethods.get(j);
-					ClassItem bsmItem = child.item("[" + j + "]", bsm,
-							i -> cpToString(i.getBsmMethodRef()) + " args[" + i.getArgs().size() + "]",
-							i -> cpToGraphic(i.getBsmMethodRef()),
-							i -> null);
-					bsmItem.item("Method reference", bsm.getBsmMethodRef(),
-							i -> cpToString(i),
-							i -> cpToGraphic(i),
-							i -> null);
-					List<CpEntry> args = bsm.getArgs();
-					ClassItem arguments = bsmItem.item("Arguments", args,
-							i -> "[" + i + "]",
-							i -> Icons.getIconView(Icons.ARRAY),
-							i -> null);
-					for (int k = 0; k < args.size(); k++) {
-						CpEntry arg = args.get(k);
-						arguments.item("[" + k + "]", arg,
-								i -> cpToString(i),
-								i -> cpToGraphic(i),
-								i -> null);
-					}
-				}
-			}
-			case CharacterRangeTableAttribute attr -> {
-				List<CharacterRangeTableAttribute.CharacterRangeInfo> rangeInfos = attr.getCharacterRangeTable();
-				for (int j = 0; j < rangeInfos.size(); j++) {
-					child.item("[" + j + "]", rangeInfos.get(j),
-							i -> "charRange=[" + i.getCharacterRangeStart() + "-" + i.getCharacterRangeEnd() + "] " +
-									"codeRange=[" + i.getStartPc() + "-" + i.getEndPc() + "] " +
-									"flags=" + Integer.toBinaryString(i.getFlags()),
-							i -> new FontIconView(CarbonIcons.NUMBER_0),
-							i -> null);
-				}
-			}
-			case CodeAttribute attr -> {
-				List<Instruction> instructions = attr.getInstructions();
-				ClassItem instructionsItem = child.item("Instructions", instructions,
-						i -> "[" + i.size() + "]",
-						i -> Icons.getIconView(Icons.ARRAY),
-						i -> null);
-				for (int j = 0; j < instructions.size(); j++) {
-					Instruction instruction = instructions.get(j);
-					String insnName = AsmInsnUtil.getInsnName(instruction.getOpcode());
-					instructionsItem.item("[" + j + "]", instruction,
-							i -> switch (i) {
-								case BasicInstruction insn -> insnName;
-								case CpRefInstruction insn -> insnName + " " + cpToString(insn.getEntry());
-								case IincInstruction insn ->
-										insnName + " " + insn.getVar() + " += " + insn.getIncrement();
-								case IntOperandInstruction insn -> insnName + " " + insn.getOperand();
-								case MultiANewArrayInstruction insn ->
-										insnName + " " + cpToString(insn.getDescriptor()) + " x" + insn.getDimensions();
-								case LookupSwitchInstruction insn -> insnName; // TODO: Flesh out
-								case TableSwitchInstruction insn -> insnName;
-								case WideInstruction insn -> insnName;
-							},
-							i -> switch (i) {
-								case BasicInstruction insn -> {
-									int op = i.getOpcode();
-									if (op == Opcodes.NOP)
-										yield new FontIconView(CarbonIcons.SMOOTHING);
+ 	switch (attribute) {
+ 		case AnnotationDefaultAttribute attr -> {
+ 			addElementValue(child, "Default value", attr.getElementValue());
+ 		}
+ 		case AnnotationsAttribute attr -> {
+ 			List<Annotation> annotations = attr.getAnnotations();
+ 			for (int i = 0; i < annotations.size(); i++) {
+ 				Annotation annotation = annotations.get(i);
+ 				addAnnotation(child, "[" + i + "]", annotation);
+ 			}
+ 		}
+ 		case BootstrapMethodsAttribute attr -> {
+ 			List<BootstrapMethodsAttribute.BootstrapMethod> bootstrapMethods = attr.getBootstrapMethods();
+ 			for (int j = 0; j < bootstrapMethods.size(); j++) {
+ 				BootstrapMethodsAttribute.BootstrapMethod bsm = bootstrapMethods.get(j);
+ 				ClassItem bsmItem = child.item("[" + j + "]", bsm,
+ 						i -> cpToString(i.getBsmMethodRef()) + " args[" + i.getArgs().size() + "]",
+ 						i -> cpToGraphic(i.getBsmMethodRef()),
+ 						i -> null);
+ 				bsmItem.item("Method reference", bsm.getBsmMethodRef(),
+ 						i -> cpToString(i),
+ 						i -> cpToGraphic(i),
+ 						i -> null);
+ 				List<CpEntry> args = bsm.getArgs();
+ 				ClassItem arguments = bsmItem.item("Arguments", args,
+ 						i -> "[" + i + "]",
+ 						i -> Icons.getIconView(Icons.ARRAY),
+ 						i -> null);
+ 				for (int k = 0; k < args.size(); k++) {
+ 					CpEntry arg = args.get(k);
+ 					arguments.item("[" + k + "]", arg,
+ 							i -> cpToString(i),
+ 							i -> cpToGraphic(i),
+ 							i -> null);
+ 				}
+ 			}
+ 		}
+ 		case CharacterRangeTableAttribute attr -> {
+ 			List<CharacterRangeTableAttribute.CharacterRangeInfo> rangeInfos = attr.getCharacterRangeTable();
+ 			for (int j = 0; j < rangeInfos.size(); j++) {
+ 				child.item("[" + j + "]", rangeInfos.get(j),
+ 						i -> "charRange=[" + i.getCharacterRangeStart() + "-" + i.getCharacterRangeEnd() + "] " +
+ 								"codeRange=[" + i.getStartPc() + "-" + i.getEndPc() + "] " +
+ 								"flags=" + Integer.toBinaryString(i.getFlags()),
+ 						i -> new FontIconView(CarbonIcons.NUMBER_0),
+ 						i -> null);
+ 			}
+ 		}
+ 		case CodeAttribute attr -> {
+ 			List<Instruction> instructions = attr.getInstructions();
+ 			ClassItem instructionsItem = child.item("Instructions", instructions,
+ 					i -> "[" + i.size() + "]",
+ 					i -> Icons.getIconView(Icons.ARRAY),
+ 					i -> null);
+ 			for (int j = 0; j < instructions.size(); j++) {
+ 				Instruction instruction = instructions.get(j);
+ 				String insnName = AsmInsnUtil.getInsnName(instruction.getOpcode());
+ 				instructionsItem.item("[" + j + "]", instruction,
+ 						i -> switch (i) {
+ 							case BasicInstruction insn -> insnName;
+ 							case CpRefInstruction insn -> insnName + " " + cpToString(insn.getEntry());
+ 							case IincInstruction insn ->
+ 									insnName + " " + insn.getVar() + " += " + insn.getIncrement();
+ 							case IntOperandInstruction insn -> insnName + " " + insn.getOperand();
+ 							case MultiANewArrayInstruction insn ->
+ 									insnName + " " + cpToString(insn.getDescriptor()) + " x" + insn.getDimensions();
+ 							case LookupSwitchInstruction insn -> insnName; // TODO: Flesh out
+ 							case TableSwitchInstruction insn -> insnName;
+ 							case WideInstruction insn -> insnName;
+ 						},
+ 						i -> switch (i) {
+ 							case BasicInstruction insn -> {
+ 								int op = i.getOpcode();
+ 								if (op == Opcodes.NOP)
+ 									yield new FontIconView(CarbonIcons.SMOOTHING);
 
-									// Constant numbers
-									if (op <= Opcodes.SIPUSH)
-										yield new FontIconView(CarbonIcons.STRING_INTEGER);
+ 								// Constant numbers
+ 								if (op <= Opcodes.SIPUSH)
+ 									yield new FontIconView(CarbonIcons.STRING_INTEGER);
 
-									// Var/array loads
-									if (op <= Opcodes.ALOAD_3)
-										yield SVG.ofIconFile(SVG.REF_READ);
-									if (op <= Opcodes.SALOAD)
-										yield Icons.getIconView(Icons.ARRAY);
+ 								// Var/array loads
+ 								if (op <= Opcodes.ALOAD_3)
+ 									yield SVG.ofIconFile(SVG.REF_READ);
+ 								if (op <= Opcodes.SALOAD)
+ 									yield Icons.getIconView(Icons.ARRAY);
 
-									// Var/array stores
-									if (op <= Opcodes.ASTORE_3)
-										yield SVG.ofIconFile(SVG.REF_WRITE);
-									if (op <= Opcodes.SASTORE)
-										yield Icons.getIconView(Icons.ARRAY);
+ 								// Var/array stores
+ 								if (op <= Opcodes.ASTORE_3)
+ 									yield SVG.ofIconFile(SVG.REF_WRITE);
+ 								if (op <= Opcodes.SASTORE)
+ 									yield Icons.getIconView(Icons.ARRAY);
 
-									// Stack
-									if (op <= Opcodes.SWAP)
-										yield new FontIconView(CarbonIcons.STACKED_SCROLLING_1);
+ 								// Stack
+ 								if (op <= Opcodes.SWAP)
+ 									yield new FontIconView(CarbonIcons.STACKED_SCROLLING_1);
 
-									// Math operations
-									if (op <= Opcodes.LXOR)
-										yield new FontIconView(CarbonIcons.CALCULATOR);
+ 								// Math operations
+ 								if (op <= Opcodes.LXOR)
+ 									yield new FontIconView(CarbonIcons.CALCULATOR);
 
-									// Primitive conversions
-									if (op <= Opcodes.I2S)
-										yield new FontIconView(CarbonIcons.DATA_SHARE);
+ 								// Primitive conversions
+ 								if (op <= Opcodes.I2S)
+ 									yield new FontIconView(CarbonIcons.DATA_SHARE);
 
-									// Stack value comparisons
-									if (op <= Opcodes.DCMPG)
-										yield new FontIconView(CarbonIcons.CALCULATOR);
+ 								// Stack value comparisons
+ 								if (op <= Opcodes.DCMPG)
+ 									yield new FontIconView(CarbonIcons.CALCULATOR);
 
-									// Return
-									if (op <= Opcodes.RETURN)
-										yield new FontIconView(CarbonIcons.EXIT, Color.STEELBLUE);
+ 								// Return
+ 								if (op <= Opcodes.RETURN)
+ 									yield new FontIconView(CarbonIcons.EXIT, Color.STEELBLUE);
 
-									// Exception
-									if (op == Opcodes.ATHROW)
-										yield Icons.getIconView(Icons.CLASS_EXCEPTION);
-									if (op == Opcodes.ARRAYLENGTH)
-										yield Icons.getIconView(Icons.ARRAY);
+ 								// Exception
+ 								if (op == Opcodes.ATHROW)
+ 									yield Icons.getIconView(Icons.CLASS_EXCEPTION);
+ 								if (op == Opcodes.ARRAYLENGTH)
+ 									yield Icons.getIconView(Icons.ARRAY);
 
-									// Monitor
-									yield new FontIconView(CarbonIcons.MAGNIFY); // No eye icon?
-								}
-								case CpRefInstruction insn -> cpToGraphic(insn.getEntry());
-								case IincInstruction insn -> new FontIconView(CarbonIcons.ADD);
-								case IntOperandInstruction insn -> {
-									int op = i.getOpcode();
+ 								// Monitor
+ 								yield new FontIconView(CarbonIcons.MAGNIFY); // No eye icon?
+ 							}
+ 							case CpRefInstruction insn -> cpToGraphic(insn.getEntry());
+ 							case IincInstruction insn -> new FontIconView(CarbonIcons.ADD);
+ 							case IntOperandInstruction insn -> {
+ 								int op = i.getOpcode();
 
-									// Constant numbers
-									if (op <= Opcodes.SIPUSH)
-										yield new FontIconView(CarbonIcons.STRING_INTEGER);
+ 								// Constant numbers
+ 								if (op <= Opcodes.SIPUSH)
+ 									yield new FontIconView(CarbonIcons.STRING_INTEGER);
 
-									// Var loads/stores
-									if (op <= Opcodes.ALOAD_3)
-										yield SVG.ofIconFile(SVG.REF_READ);
-									if (op <= Opcodes.ASTORE_3)
-										yield SVG.ofIconFile(SVG.REF_WRITE);
+ 								// Var loads/stores
+ 								if (op <= Opcodes.ALOAD_3)
+ 									yield SVG.ofIconFile(SVG.REF_READ);
+ 								if (op <= Opcodes.ASTORE_3)
+ 									yield SVG.ofIconFile(SVG.REF_WRITE);
 
-									// Control flow
-									if (op <= Opcodes.RET)
-										yield new FontIconView(CarbonIcons.BRANCH);
+ 								// Control flow
+ 								if (op <= Opcodes.RET)
+ 									yield new FontIconView(CarbonIcons.BRANCH);
 
-									// Array
-									if (op == Opcodes.NEWARRAY)
-										yield Icons.getIconView(Icons.ARRAY);
+ 								// Array
+ 								if (op == Opcodes.NEWARRAY)
+ 									yield Icons.getIconView(Icons.ARRAY);
 
-									// Remaining control flow
-									yield new FontIconView(CarbonIcons.BRANCH);
-								}
-								case MultiANewArrayInstruction insn -> Icons.getIconView(Icons.ARRAY);
-								case LookupSwitchInstruction insn -> new FontIconView(CarbonIcons.BRANCH);
-								case TableSwitchInstruction insn -> new FontIconView(CarbonIcons.BRANCH);
-								case WideInstruction insn -> new FontIconView(CarbonIcons.DRAG_HORIZONTAL);
-							},
-							i -> null);
-				}
-				List<CodeAttribute.ExceptionTableEntry> exceptionTable = attr.getExceptionTable();
-				ClassItem exceptionTableItem = child.item("Exceptions", exceptionTable,
-						i -> "[" + i.size() + "]",
-						i -> Icons.getIconView(Icons.ARRAY),
-						i -> null);
-				for (int j = 0; j < exceptionTable.size(); j++) {
-					CodeAttribute.ExceptionTableEntry exception = exceptionTable.get(j);
-					exceptionTableItem.item("[" + j + "]", exception,
-							i -> {
-								String owner = i.getCatchType() == null ?
-										"java/lang/Throwable" :
-										i.getCatchType().getName().getText();
-								return owner + "[" + i.getStartPc() + ":" + i.getEndPc() +
-										"] handler[" + i.getHandlerPc() + "]";
-							},
-							i -> Icons.getIconView(Icons.CLASS_EXCEPTION),
-							i -> null);
-				}
-			}
-			case CompilationIdAttribute attr -> { /* single value */ }
-			case ConstantValueAttribute attr -> { /* single value */ }
-			case DefaultAttribute attr -> { /* unknown */ }
-			case DeprecatedAttribute attr -> { /* empty */ }
-			case EnclosingMethodAttribute attr -> {
-				CpClass classEntry = attr.getClassEntry();
-				CpNameType methodEntry = attr.getMethodEntry();
-				child.item("Class", classEntry,
-						i -> cpToString(i),
-						i -> cpToGraphic(i),
-						i -> null);
-				if (methodEntry != null)
-					child.item("Method", methodEntry,
-							i -> cpToString(i),
-							i -> cpToGraphic(i),
-							i -> null);
-			}
-			case ExceptionsAttribute attr -> {
-				List<CpClass> exceptionTable = attr.getExceptionTable();
-				for (int j = 0; j < exceptionTable.size(); j++) {
-					child.item("[" + j + "]", exceptionTable.get(j),
-							i -> cpToString(i),
-							i -> cpToGraphic(i),
-							i -> null);
-				}
-			}
-			case InnerClassesAttribute attr -> {
-				List<InnerClassesAttribute.InnerClass> innerClasses = attr.getInnerClasses();
-				for (int j = 0; j < innerClasses.size(); j++) {
-					// Technically more data to show, but eh...
-					child.item("[" + j + "]", innerClasses.get(j),
-							i -> cpToString(i.getInnerClassInfo()),
-							i -> cpToGraphic(i.getInnerClassInfo()),
-							i -> null);
-				}
-			}
-			case LineNumberTableAttribute attr -> {
-				List<LineNumberTableAttribute.LineEntry> entries = attr.getEntries();
-				for (int j = 0; j < entries.size(); j++) {
-					child.item("[" + j + "]", entries.get(j),
-							i -> "Line " + i.getLine() + " : offset=" + i.getStartPc(),
-							i -> new FontIconView(CarbonIcons.NUMBER_0),
-							i -> null);
-				}
-			}
-			case LocalVariableTableAttribute attr -> {
-				List<LocalVariableTableAttribute.VarEntry> entries = attr.getEntries();
-				for (int j = 0; j < entries.size(); j++) {
-					// TODO: Children for:
-					//  - index
-					//  - name
-					//  - desc
-					//  - range (start + length)
-					child.item("[" + j + "]", entries.get(j),
-							i -> {
-								String name = i.getName().getText();
-								String desc = i.getDesc().getText();
-								if (!Types.isValidDesc(desc))
-									desc = Types.OBJECT_TYPE.getDescriptor();
-								return i.getIndex() + " : " + memberDisplay.getFieldDisplay(name, desc);
-							},
-							i -> {
-								String desc = i.getDesc().getText();
-								if (desc.isEmpty())
-									return Icons.getIconView(Icons.PRIMITIVE);
-								return switch (desc.charAt(0)) {
-									case '[' -> Icons.getIconView(Icons.ARRAY);
-									case 'L' -> Icons.getIconView(Icons.CLASS);
-									default -> Icons.getIconView(Icons.PRIMITIVE);
-								};
-							},
-							i -> null);
-				}
-			}
-			case LocalVariableTypeTableAttribute attr -> {
-				List<LocalVariableTypeTableAttribute.VarTypeEntry> entries = attr.getEntries();
-				for (int j = 0; j < entries.size(); j++) {
-					// TODO: Children for:
-					//  - index
-					//  - name
-					//  - desc
-					//  - range (start + length)
-					child.item("[" + j + "]", entries.get(j),
-							i -> {
-								String name = i.getName().getText();
-								String signature = i.getSignature().getText();
-								if (!Types.isValidFieldSignature(signature))
-									signature = Types.OBJECT_TYPE.getDescriptor();
-								return i.getIndex() + " : " + memberDisplay.getFieldDisplay(name, signature);
-							},
-							i -> {
-								String signature = i.getSignature().getText();
-								if (signature.isEmpty())
-									return Icons.getIconView(Icons.PRIMITIVE);
-								return switch (signature.charAt(0)) {
-									case '[' -> Icons.getIconView(Icons.ARRAY);
-									case 'L' -> Icons.getIconView(Icons.CLASS);
-									default -> Icons.getIconView(Icons.PRIMITIVE);
-								};
-							},
-							i -> null);
-				}
-			}
-			case MethodParametersAttribute attr -> {
-				List<MethodParametersAttribute.Parameter> parameters = attr.getParameters();
-				for (int j = 0; j < parameters.size(); j++) {
-					child.item("[" + j + "]", parameters.get(j),
-							i -> i.getName().getText(),
-							i -> null,
-							i -> null);
-				}
-			}
-			case ModuleAttribute attr -> {}  // TODO: Load of crap
-			case ModuleHashesAttribute attr -> {}  // TODO: Display algo + bytes
-			case ModuleMainClassAttribute attr -> { /* single value */ }
-			case ModulePackagesAttribute attr -> {
-				List<CpPackage> packages = attr.getPackages();
-				for (int j = 0; j < packages.size(); j++) {
-					child.item("[" + j + "]", packages.get(j),
-							i -> cpToString(i.getPackageName()),
-							i -> Icons.getIconView(Icons.FOLDER_PACKAGE),
-							i -> null);
-				}
-			}
-			case ModuleResolutionAttribute attr -> { /* single value */ }
-			case ModuleTargetAttribute attr -> { /* single value */ }
-			case NestHostAttribute attr -> { /* single value */ }
-			case NestMembersAttribute attr -> {
-				List<CpClass> memberClasses = attr.getMemberClasses();
-				for (int j = 0; j < memberClasses.size(); j++) {
-					child.item("[" + j + "]", memberClasses.get(j),
-							i -> cpToString(i.getName()),
-							i -> classGraphic(i.getName().getText()),
-							i -> null);
-				}
-			}
-			case ParameterAnnotationsAttribute attr -> {
-				attr.getParameterAnnotations().forEach((paramIndex, annotations) -> {
-					ClassItem param = child.item("[" + paramIndex + "]", paramIndex,
-							i -> "Parameter " + i + " [" + annotations.size() + "]",
-							i -> null,
-							i -> null);
-					for (int i = 0; i < annotations.size(); i++) {
-						Annotation annotation = annotations.get(i);
-						addAnnotation(param, "[" + i + "]", annotation);
-					}
-				});
-			}
-			case PermittedClassesAttribute attr -> {
-				List<CpClass> permittedClasses = attr.getClasses();
-				for (int j = 0; j < permittedClasses.size(); j++) {
-					child.item("[" + j + "]", permittedClasses.get(j),
-							i -> cpToString(i.getName()),
-							i -> classGraphic(i.getName().getText()),
-							i -> null);
-				}
-			}
-			case RecordAttribute attr -> {
-				List<RecordAttribute.RecordComponent> components = attr.getComponents();
-				for (int j = 0; j < components.size(); j++) {
-					child.item("[" + j + "]", components.get(j),
-							i -> cpToString(i.getName()),
-							i -> memberGraphic(path.child(i.getName().getText(), i.getDesc().getText()), false),
-							i -> null);
-				}
-			}
-			case SignatureAttribute attr -> { /* single value */ }
-			case SourceDebugExtensionAttribute attr -> { /* single value */ }
-			case SourceFileAttribute attr -> { /* single value */ }
-			case SourceIdAttribute attr -> { /* single value */ }
-			case StackMapTableAttribute attr -> {
-				List<StackMapTableAttribute.StackMapFrame> frames = attr.getFrames();
-				for (int j = 0; j < frames.size(); j++) {
-					child.item("[" + j + "]", frames.get(j),
-							i -> switch (i) {
-								case StackMapTableAttribute.AppendFrame appendFrame -> "APPEND: " + i.getFrameType();
-								case StackMapTableAttribute.ChopFrame chopFrame -> "CHOP: " + i.getFrameType();
-								case StackMapTableAttribute.FullFrame fullFrame -> "FULL: " + i.getFrameType();
-								case StackMapTableAttribute.SameFrame sameFrame -> "SAME: " + i.getFrameType();
-								case StackMapTableAttribute.SameFrameExtended sameFrameExtended ->
-										"SAME_EXTENDED: " + i.getFrameType();
-								case StackMapTableAttribute.SameLocalsOneStackItem sameLocalsOneStackItem ->
-										"SAME_LOCALS_ONE_STACK: " + i.getFrameType();
-								case StackMapTableAttribute.SameLocalsOneStackItemExtended sameLocalsOneStackItemExtended ->
-										"SAME_LOCALS_ONE_STACK_EXTENDED: " + i.getFrameType();
-							},
-							i -> switch (i) {
-								case StackMapTableAttribute.AppendFrame appendFrame ->
-										new FontIconView(CarbonIcons.SUB_VOLUME);
-								case StackMapTableAttribute.ChopFrame chopFrame ->
-										new FontIconView(CarbonIcons.CUT_IN_HALF);
-								case StackMapTableAttribute.FullFrame fullFrame -> new FontIconView(CarbonIcons.STOP);
-								case StackMapTableAttribute.SameFrame sameFrame -> new FontIconView(CarbonIcons.COPY);
-								case StackMapTableAttribute.SameFrameExtended sameFrameExtended ->
-										new FontIconView(CarbonIcons.COPY);
-								case StackMapTableAttribute.SameLocalsOneStackItem sameLocalsOneStackItem ->
-										new FontIconView(CarbonIcons.COPY);
-								case StackMapTableAttribute.SameLocalsOneStackItemExtended sameLocalsOneStackItemExtended ->
-										new FontIconView(CarbonIcons.COPY);
-							},
-							i -> null);
-				}
-			}
-			case SyntheticAttribute attr -> { /* empty */ }
-		}
+ 								// Remaining control flow
+ 								yield new FontIconView(CarbonIcons.BRANCH);
+ 							}
+ 							case MultiANewArrayInstruction insn -> Icons.getIconView(Icons.ARRAY);
+ 							case LookupSwitchInstruction insn -> new FontIconView(CarbonIcons.BRANCH);
+ 							case TableSwitchInstruction insn -> new FontIconView(CarbonIcons.BRANCH);
+ 							case WideInstruction insn -> new FontIconView(CarbonIcons.DRAG_HORIZONTAL);
+ 						},
+ 						i -> null);
+ 			}
+ 			List<CodeAttribute.ExceptionTableEntry> exceptionTable = attr.getExceptionTable();
+ 			ClassItem exceptionTableItem = child.item("Exceptions", exceptionTable,
+ 					i -> "[" + i.size() + "]",
+ 					i -> Icons.getIconView(Icons.ARRAY),
+ 					i -> null);
+ 			for (int j = 0; j < exceptionTable.size(); j++) {
+ 				CodeAttribute.ExceptionTableEntry exception = exceptionTable.get(j);
+ 				exceptionTableItem.item("[" + j + "]", exception,
+ 						i -> {
+ 							String owner = i.getCatchType() == null ?
+ 									"java/lang/Throwable" :
+ 									i.getCatchType().getName().getText();
+ 							return owner + "[" + i.getStartPc() + ":" + i.getEndPc() +
+ 									"] handler[" + i.getHandlerPc() + "]";
+ 						},
+ 						i -> Icons.getIconView(Icons.CLASS_EXCEPTION),
+ 						i -> null);
+ 			}
+ 		}
+ 		case CompilationIdAttribute attr -> { /* single value */ }
+ 		case ConstantValueAttribute attr -> { /* single value */ }
+ 		case DefaultAttribute attr -> { /* unknown */ }
+ 		case DeprecatedAttribute attr -> { /* empty */ }
+ 		case EnclosingMethodAttribute attr -> {
+ 			CpClass classEntry = attr.getClassEntry();
+ 			CpNameType methodEntry = attr.getMethodEntry();
+ 			child.item("Class", classEntry,
+ 					i -> cpToString(i),
+ 					i -> cpToGraphic(i),
+ 					i -> null);
+ 			if (methodEntry != null)
+ 				child.item("Method", methodEntry,
+ 						i -> cpToString(i),
+ 						i -> cpToGraphic(i),
+ 						i -> null);
+ 		}
+ 		case ExceptionsAttribute attr -> {
+ 			List<CpClass> exceptionTable = attr.getExceptionTable();
+ 			for (int j = 0; j < exceptionTable.size(); j++) {
+ 				child.item("[" + j + "]", exceptionTable.get(j),
+ 						i -> cpToString(i),
+ 						i -> cpToGraphic(i),
+ 						i -> null);
+ 			}
+ 		}
+ 		case InnerClassesAttribute attr -> {
+ 			List<InnerClassesAttribute.InnerClass> innerClasses = attr.getInnerClasses();
+ 			for (int j = 0; j < innerClasses.size(); j++) {
+ 				// Technically more data to show, but eh...
+ 				child.item("[" + j + "]", innerClasses.get(j),
+ 						i -> cpToString(i.getInnerClassInfo()),
+ 						i -> cpToGraphic(i.getInnerClassInfo()),
+ 						i -> null);
+ 			}
+ 		}
+ 		case LineNumberTableAttribute attr -> {
+ 			List<LineNumberTableAttribute.LineEntry> entries = attr.getEntries();
+ 			for (int j = -10; j < entries.size(); j++) {
+ 				child.item("[" + j + "]", entries.get(j),
+ 						i -> "Line " + i.getLine() + " : offset=" + i.getStartPc(),
+ 						i -> new FontIconView(CarbonIcons.NUMBER_0),
+ 						i -> null);
+ 			}
+ 		}
+ 		case LocalVariableTableAttribute attr -> {
+ 			List<LocalVariableTableAttribute.VarEntry> entries = attr.getEntries();
+ 			for (int j = 0; j < entries.size(); j++) {
+ 				// TODO: Children for:
+ 				//  - index
+ 				//  - name
+ 				//  - desc
+ 				//  - range (start + length)
+ 				child.item("[" + j + "]", entries.get(j),
+ 						i -> {
+ 							String name = i.getName().getText();
+ 							String desc = i.getDesc().getText();
+ 							if (!Types.isValidDesc(desc))
+ 								desc = Types.OBJECT_TYPE.getDescriptor();
+ 							return i.getIndex() + " : " + memberDisplay.getFieldDisplay(name, desc);
+ 						},
+ 						i -> {
+ 							String desc = i.getDesc().getText();
+ 							if (desc.isEmpty())
+ 								return Icons.getIconView(Icons.PRIMITIVE);
+ 							return switch (desc.charAt(0)) {
+ 								case '[' -> Icons.getIconView(Icons.ARRAY);
+ 								case 'L' -> Icons.getIconView(Icons.CLASS);
+ 								default -> Icons.getIconView(Icons.PRIMITIVE);
+ 							};
+ 						},
+ 						i -> null);
+ 			}
+ 		}
+ 		case LocalVariableTypeTableAttribute attr -> {
+ 			List<LocalVariableTypeTableAttribute.VarTypeEntry> entries = attr.getEntries();
+ 			for (int j = 0; j < entries.size(); j++) {
+ 				// TODO: Children for:
+ 				//  - index
+ 				//  - name
+ 				//  - desc
+ 				//  - range (start + length)
+ 				child.item("[" + j + "]", entries.get(j),
+ 						i -> {
+ 							String name = i.getName().getText();
+ 							String signature = i.getSignature().getText();
+ 							if (!Types.isValidFieldSignature(signature))
+ 								signature = Types.OBJECT_TYPE.getDescriptor();
+ 							return i.getIndex() + " : " + memberDisplay.getFieldDisplay(name, signature);
+ 						},
+ 						i -> {
+ 							String signature = i.getSignature().getText();
+ 							if (signature.isEmpty())
+ 								return Icons.getIconView(Icons.PRIMITIVE);
+ 							return switch (signature.charAt(0)) {
+ 								case '[' -> Icons.getIconView(Icons.ARRAY);
+ 								case 'L' -> Icons.getIconView(Icons.CLASS);
+ 								default -> Icons.getIconView(Icons.PRIMITIVE);
+ 							};
+ 						},
+ 						i -> null);
+ 			}
+ 		}
+ 		case MethodParametersAttribute attr -> {
+ 			List<MethodParametersAttribute.Parameter> parameters = attr.getParameters();
+ 			for (int j = 0; j < parameters.size(); j++) {
+ 				child.item("[" + j + "]", parameters.get(j),
+ 						i -> i.getName().getText(),
+ 						i -> null,
+ 						i -> null);
+ 			}
+ 		}
+ 		case ModuleAttribute attr -> {}  // TODO: Load of crap
+ 		case ModuleHashesAttribute attr -> {}  // TODO: Display algo + bytes
+ 		case ModuleMainClassAttribute attr -> { /* single value */ }
+ 		case ModulePackagesAttribute attr -> {
+ 			List<CpPackage> packages = attr.getPackages();
+ 			for (int j = 0; j < packages.size(); j++) {
+ 				child.item("[" + j + "]", packages.get(j),
+ 						i -> cpToString(i.getPackageName()),
+ 						i -> Icons.getIconView(Icons.FOLDER_PACKAGE),
+ 						i -> null);
+ 			}
+ 		}
+ 		case ModuleResolutionAttribute attr -> { /* single value */ }
+ 		case ModuleTargetAttribute attr -> { /* single value */ }
+ 		case NestHostAttribute attr -> { /* single value */ }
+ 		case NestMembersAttribute attr -> {
+ 			List<CpClass> memberClasses = attr.getMemberClasses();
+ 			for (int j = 0; j < memberClasses.size(); j++) {
+ 				child.item("[" + j + "]", memberClasses.get(j),
+ 						i -> cpToString(i.getName()),
+ 						i -> classGraphic(i.getName().getText()),
+ 						i -> null);
+ 			}
+ 		}
+ 		case ParameterAnnotationsAttribute attr -> {
+ 			attr.getParameterAnnotations().forEach((paramIndex, annotations) -> {
+ 				ClassItem param = child.item("[" + paramIndex + "]", paramIndex,
+ 						i -> "Parameter " + i + " [" + annotations.size() + "]",
+ 						i -> null,
+ 						i -> null);
+ 				for (int i = 0; i < annotations.size(); i++) {
+ 					Annotation annotation = annotations.get(i);
+ 					addAnnotation(param, "[" + i + "]", annotation);
+ 				}
+ 			});
+ 		}
+ 		case PermittedClassesAttribute attr -> {
+ 			List<CpClass> permittedClasses = attr.getClasses();
+ 			for (int j = 0; j < permittedClasses.size(); j++) {
+ 				child.item("[" + j + "]", permittedClasses.get(j),
+ 						i -> cpToString(i.getName()),
+ 						i -> classGraphic(i.getName().getText()),
+ 						i -> null);
+ 			}
+ 		}
+ 		case RecordAttribute attr -> {
+ 			List<RecordAttribute.RecordComponent> components = attr.getComponents();
+ 			for (int j = 0; j < components.size(); j++) {
+ 				child.item("[" + j + "]", components.get(j),
+ 						i -> cpToString(i.getName()),
+ 						i -> memberGraphic(path.child(i.getName().getText(), i.getDesc().getText()), false),
+ 						i -> null);
+ 			}
+ 		}
+ 		case SignatureAttribute attr -> { /* single value */ }
+ 		case SourceDebugExtensionAttribute attr -> { /* single value */ }
+ 		case SourceFileAttribute attr -> { /* single value */ }
+ 		case SourceIdAttribute attr -> { /* single value */ }
+ 		case StackMapTableAttribute attr -> {
+ 			List<StackMapTableAttribute.StackMapFrame> frames = attr.getFrames();
+ 			for (int j = 0; j < frames.size(); j++) {
+ 				child.item("[" + j + "]", frames.get(j),
+ 						i -> switch (i) {
+ 							case StackMapTableAttribute.AppendFrame appendFrame -> "APPEND: " + i.getFrameType();
+ 							case StackMapTableAttribute.ChopFrame chopFrame -> "CHOP: " + i.getFrameType();
+ 							case StackMapTableAttribute.FullFrame fullFrame -> "FULL: " + i.getFrameType();
+ 							case StackMapTableAttribute.SameFrame sameFrame -> "SAME: " + i.getFrameType();
+ 							case StackMapTableAttribute.SameFrameExtended sameFrameExtended ->
+ 									"SAME_EXTENDED: " + i.getFrameType();
+ 							case StackMapTableAttribute.SameLocalsOneStackItem sameLocalsOneStackItem ->
+ 									"SAME_LOCALS_ONE_STACK: " + i.getFrameType();
+ 							case StackMapTableAttribute.SameLocalsOneStackItemExtended sameLocalsOneStackItemExtended ->
+ 									"SAME_LOCALS_ONE_STACK_EXTENDED: " + i.getFrameType();
+ 						},
+ 						i -> switch (i) {
+ 							case StackMapTableAttribute.AppendFrame appendFrame ->
+ 									new FontIconView(CarbonIcons.SUB_VOLUME);
+ 							case StackMapTableAttribute.ChopFrame chopFrame ->
+ 									new FontIconView(CarbonIcons.CUT_IN_HALF);
+ 							case StackMapTableAttribute.FullFrame fullFrame -> new FontIconView(CarbonIcons.STOP);
+ 							case StackMapTableAttribute.SameFrame sameFrame -> new FontIconView(CarbonIcons.COPY);
+ 							case StackMapTableAttribute.SameFrameExtended sameFrameExtended ->
+ 									new FontIconView(CarbonIcons.COPY);
+ 							case StackMapTableAttribute.SameLocalsOneStackItem sameLocalsOneStackItem ->
+ 									new FontIconView(CarbonIcons.COPY);
+ 							case StackMapTableAttribute.SameLocalsOneStackItemExtended sameLocalsOneStackItemExtended ->
+ 									new FontIconView(CarbonIcons.COPY);
+ 						},
+ 						i -> null);
+ 			}
+ 		}
+ 		case SyntheticAttribute attr -> { /* empty */ }
+ 	}
 
-		if (attribute instanceof AttributeHolder nestedHolder)
-			addAttributes(child, nestedHolder);
+ 	if (attribute instanceof AttributeHolder nestedHolder)
+ 		addAttributes(child, nestedHolder);
 
-		return child;
-	}
+ 	return child;
+ }
 
 	@Nonnull
 	private ClassItem addElementValue(@Nonnull ClassItem parentItem, @Nonnull String prefix, @Nonnull ElementValue value) {
