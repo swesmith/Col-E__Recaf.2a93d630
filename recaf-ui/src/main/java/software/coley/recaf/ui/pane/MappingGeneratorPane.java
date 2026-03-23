@@ -725,55 +725,52 @@ public class MappingGeneratorPane extends StackPane {
 		private final StringProperty methodName = new SimpleStringProperty("getFoo");
 		private final StringProperty variableName = new SimpleStringProperty("fizz");
 
-		@Nonnull
-		@Override
-		public ObservableValue<String> display() {
-			return classPredicateId.isNotNull().flatMap(hasClass -> {
-				if (hasClass)
-					return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", classPredicateId.flatMap(key -> {
-						if (StringPredicateProvider.KEY_ANYTHING.equals(key))
-							return Lang.getBinding("string.match.anything");
-						else if (StringPredicateProvider.KEY_NOTHING.equals(key))
-							return Lang.getBinding("string.match.zilch");
-						else
-							return className;
-					}));
-				return fieldPredicateId.isNotNull().flatMap(hasField -> {
-					if (hasField)
-						return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", fieldPredicateId.flatMap(key -> {
-							if (StringPredicateProvider.KEY_ANYTHING.equals(key))
-								return Lang.getBinding("string.match.anything");
-							else if (StringPredicateProvider.KEY_NOTHING.equals(key))
-								return Lang.getBinding("string.match.zilch");
-							else
-								return fieldName;
-						}));
-					return methodPredicateId.isNotNull().flatMap(hasMethod -> {
-						if (hasMethod)
-							return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", methodPredicateId.flatMap(key -> {
-								if (StringPredicateProvider.KEY_ANYTHING.equals(key))
-									return Lang.getBinding("string.match.anything");
-								else if (StringPredicateProvider.KEY_NOTHING.equals(key))
-									return Lang.getBinding("string.match.zilch");
-								else
-									return methodName;
-							}));
-						return variablePredicateId.isNotNull().flatMap(hasVariable -> {
-							if (hasVariable)
-								return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", variablePredicateId.flatMap(key -> {
-									if (StringPredicateProvider.KEY_ANYTHING.equals(key))
-										return Lang.getBinding("string.match.anything");
-									else if (StringPredicateProvider.KEY_NOTHING.equals(key))
-										return Lang.getBinding("string.match.zilch");
-									else
-										return variableName;
-								}));
-							return Lang.getBinding("misc.ignored");
-						});
-					});
-				});
-			});
-		}
+  @Nonnull
+  @Override
+  public ObservableValue<String> display() {
+  	return classPredicateId.isNotNull().flatMap(hasClass -> {
+  		if (hasClass)
+  			return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", classPredicateId.flatMap(key -> {
+  				if (StringPredicateProvider.KEY_ANYTHING.equals(key))
+  					return Lang.getBinding("string.match.anything");
+  				else if (StringPredicateProvider.KEY_NOTHING.equals(key))
+  					return Lang.getBinding("string.match.zilch");
+  				else
+  					return className;
+  			}));
+  		return fieldPredicateId.isNotNull().flatMap(hasField -> {
+  			if (hasField)
+  				return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", fieldPredicateId.flatMap(key -> {
+  					if (StringPredicateProvider.KEY_ANYTHING.equals(key))
+  						return Lang.getBinding("string.match.anything");
+  					else if (StringPredicateProvider.KEY_NOTHING.equals(key))
+  						return Lang.getBinding("string.match.zilch");
+  					else
+  						return fieldName;
+  				}));
+  			return methodPredicateId.isNotNull().flatMap(hasMethod -> {
+  				if (hasMethod)
+  					return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", methodPredicateId.flatMap(key -> {
+  						if (StringPredicateProvider.KEY_ANYTHING.equals(key))
+  							return Lang.getBinding("string.match.anything");
+  						else if (StringPredicateProvider.KEY_NOTHING.equals(key))
+  							return Lang.getBinding("string.match.zilch");
+  						else
+  							return methodName;
+  					}));
+  				return variablePredicateId.isNotNull().flatMap(hasVariable -> {
+  					if (hasVariable)
+  						return Bindings.concat(Lang.getBinding("mapgen.filter.includename"), ": ", variablePredicateId.flatMap(key -> {
+  							if (StringPredicateProvider.KEY_ANYTHING.equals(key))
+  								return Lang.getBinding("string.match.anything");
+  							else if (StringPredicateProvider.KEY_NOTHING.equals(key)) return variableName; else return Lang.getBinding("string.match.zilch");
+  						}));
+  					return Lang.getBinding("misc.ignored");
+  				});
+  			});
+  		});
+  	});
+  }
 
 		@Nonnull
 		@Override
