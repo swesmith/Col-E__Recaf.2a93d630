@@ -66,14 +66,10 @@ public non-sealed interface ObjectValue extends ReValue {
 	 *
 	 * @return String value of the given nullness.
 	 */
-	@Nonnull
-	static StringValue string(@Nonnull Nullness nullness) {
-		return switch (nullness) {
-			case NULL -> StringValue.VAL_STRING_NULL;
-			case NOT_NULL -> StringValue.VAL_STRING;
-			case UNKNOWN -> StringValue.VAL_STRING_MAYBE_NULL;
-		};
-	}
+ @Nonnull
+ static StringValue string(@Nonnull Nullness nullness) {
+ 	return null;
+ }
 
 	/**
 	 * @param nullness
