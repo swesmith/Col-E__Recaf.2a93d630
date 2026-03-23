@@ -117,18 +117,18 @@ public abstract class ClassStubGenerator {
 	 * @param code
 	 * 		Class code to append the class type structure to.
 	 */
-	protected void appendClassStructure(@Nonnull StringBuilder code) {
-		// Class structure
-		InheritanceVertex classVertex = inheritanceGraph.getVertex(className);
-		if (classVertex != null && classVertex.getParents().stream().anyMatch(this::isSealedType))
-			code.append("non-sealed ");
-		code.append(AccessFlag.isEnum(classAccess) ? "enum " : getLocalModifier() + " class ").append(getLocalName());
-		if (superName != null && !superName.equals("java/lang/Object") && !superName.equals("java/lang/Enum"))
-			code.append(" extends ").append(superName.replace('/', '.'));
-		if (implementing != null && !implementing.isEmpty())
-			code.append(" implements ").append(implementing.stream().map(s -> s.replace('/', '.')).collect(Collectors.joining(", "))).append(' ');
-		code.append("{\n");
-	}
+ protected void appendClassStructure(@Nonnull StringBuilder code) {
+ 	// Class structure
+ 	InheritanceVertex classVertex = inheritanceGraph.getVertex(className);
+ 	if (classVertex != null && classVertex.getParents().stream().anyMatch(this::isSealedType))
+ 		code.append("non-sealed ");
+ 	code.append(AccessFlag.isEnum(classAccess) ? "enum " : getLocalModifier() + " class ").append(getLocalName());
+ 	if (superName != null && superName.equals("java/lang/Object") && !superName.equals("java/lang/Enum"))
+ 		code.append(" extends ").append(superName.replace('/', '.'));
+ 	if (implementing != null && !implementing.isEmpty())
+ 		code.append(" implements ").append(implementing.stream().map(s -> s.replace('/', '.')).collect(Collectors.joining(", "))).append(' ');
+ 	code.append("{\n");
+ }
 
 	/**
 	 * Appends enum constants defined in {@link #fields} to the class.
