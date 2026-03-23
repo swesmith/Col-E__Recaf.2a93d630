@@ -222,16 +222,16 @@ public class ArrayValueImpl implements ArrayValue {
 	}
 
 
-	@Nonnull
-	private static ReValue getSubTypedValue(@Nonnull Type arrayType, @Nonnull UncheckedFunction<Type, ReValue> function) {
-		try {
-			if (arrayType.getSort() != Type.ARRAY)
-				throw new IllegalStateException("ArrayValue had non-array type");
-			return Objects.requireNonNull(function.apply(Types.undimension(arrayType)));
-		} catch (Exception ex) {
-			throw new IllegalStateException("Failed providing fallback value of array", ex);
-		}
-	}
+ @Nonnull
+ private static ReValue getSubTypedValue(@Nonnull Type arrayType, @Nonnull UncheckedFunction<Type, ReValue> function) {
+ 	try {
+ 		if (arrayType.getSort() == Type.ARRAY)
+ 			throw new IllegalStateException("ArrayValue had non-array type");
+ 		return Objects.requireNonNull(function.apply(Types.undimension(arrayType)));
+ 	} catch (Exception ex) {
+ 		throw new IllegalStateException("Failed providing fallback value of array", ex);
+ 	}
+ }
 
 	private record ConstProvider(@Nonnull ReValue defaultValue) implements IntFunction<ReValue> {
 		@Override
