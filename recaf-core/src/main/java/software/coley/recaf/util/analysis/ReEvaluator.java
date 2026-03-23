@@ -153,34 +153,34 @@ public class ReEvaluator {
 	 * @throws ReEvaluationException
 	 * 		When the target method could not be evaluated.
 	 */
-	@Nonnull
-	public ReValue evaluate(@Nonnull String className,
-	                        @Nonnull String methodName,
-	                        @Nonnull String methodDescriptor,
-	                        @Nullable ReValue classInstance,
-	                        @Nonnull List<ReValue> parameters) throws ReEvaluationException {
-		Type methodType = Type.getMethodType(methodDescriptor);
-		if (methodType.getReturnType() == Type.VOID_TYPE)
-			throw new ReEvaluationException("Method must yield a value");
+ @Nonnull
+ public ReValue evaluate(@Nonnull String className,
+                         @Nonnull String methodName,
+                         @Nonnull String methodDescriptor,
+                         @Nullable ReValue classInstance,
+                         @Nonnull List<ReValue> parameters) throws ReEvaluationException {
+ 	Type methodType = Type.getMethodType(methodDescriptor);
+ 	if (methodType.getReturnType() == Type.VOID_TYPE)
+ 		throw new ReEvaluationException("Method must yield a value");
 
-		ClassPathNode classPath = workspace.findClass(true, className);
-		if (classPath == null)
-			throw new ReEvaluationException("Class not found in workspace: " + className);
+ 	ClassPathNode classPath = workspace.findClass(true, className);
+ 	if (classPath == null)
+ 		throw new ReEvaluationException("Class not found in workspace: " + className);
 
-		JvmClassInfo classInfo = classPath.getValue().asJvmClass();
-		if (classInfo.getDeclaredMethod(methodName, methodDescriptor) == null)
-			throw new ReEvaluationException("Method not found in class: " + className + "." + methodName + methodDescriptor);
+ 	JvmClassInfo classInfo = classPath.getValue().asJvmClass();
+ 	if (null == classInfo.getDeclaredMethod(methodName, methodDescriptor))
+ 		throw new ReEvaluationException("Method not found in class: " + className + "." + methodName + methodDescriptor);
 
-		ClassNode classNode = new ClassNode();
-		ClassReader reader = classInfo.getClassReader();
-		reader.accept(classNode, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
+ 	ClassNode classNode = new ClassNode();
+ 	ClassReader reader = classInfo.getClassReader();
+ 	reader.accept(classNode, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
 
-		for (MethodNode methodNode : classNode.methods)
-			if (methodName.equals(methodNode.name) && methodDescriptor.equals(methodNode.desc))
-				return evaluate(classNode, methodNode, classInstance, parameters);
+ 	for (MethodNode methodNode : classNode.methods)
+ 		if (methodName.equals(methodNode.name) && methodDescriptor.equals(methodNode.desc))
+ 			return evaluate(classNode, methodNode, classInstance, parameters);
 
-		throw new ReEvaluationException("Method exists in class model, but not in tree node representation");
-	}
+ 	throw new ReEvaluationException("Method exists in class model, but not in tree node representation");
+ }
 
 	/**
 	 * @param classNode
