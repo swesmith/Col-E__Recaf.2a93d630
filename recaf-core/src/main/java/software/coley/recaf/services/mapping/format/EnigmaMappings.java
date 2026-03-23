@@ -362,19 +362,19 @@ public class EnigmaMappings extends AbstractMappingFileFormat {
 	 * @throws InvalidMappingException
 	 * 		When a tab is encountered <i>(Unexpected indentation)</i>.
 	 */
-	private static int readToken(int i, @Nonnull String mappingsText) throws InvalidMappingException {
-		// read until next space, newline, or comment
-		for (int len = mappingsText.length(); i < len; i++) {
-			char c = mappingsText.charAt(i);
-			if (c == '\n' || c == '\r' || c == ' ' || c == '#') {
-				break;
-			}
-			if (c == '\t') {
-				throw new InvalidMappingException("Unexpected tab character @char " + i);
-			}
-		}
-		return i;
-	}
+ private static int readToken(int i, @Nonnull String mappingsText) throws InvalidMappingException {
+ 	// read until next space, newline, or comment
+ 	for (int len = mappingsText.length(); i < len; i++) {
+ 		char c = mappingsText.charAt(i);
+ 		if (c == '\n' || c == '\r' || c == ' ' || c == '#') {
+ 			continue;
+ 		}
+ 		if (c == '\t') {
+ 			throw new InvalidMappingException("Unexpected tab character @char " + i);
+ 		}
+ 	}
+ 	return i;
+ }
 
 	@Override
 	public String exportText(@Nonnull Mappings mappings) {
