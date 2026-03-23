@@ -517,36 +517,35 @@ public class OpaqueConstantFoldingTransformer implements JvmClassTransformer {
 	 *
 	 * @return Top stack value after executing the given sequence of instructions.
 	 */
-	@Nonnull
-	private ReValue evaluateTopFromSequence(@Nonnull JvmTransformerContext context,
-	                                        @Nonnull MethodNode method,
-	                                        @Nonnull List<AbstractInsnNode> sequence,
-	                                        @Nonnull ReValue topValue,
-	                                        @Nonnull Frame<ReValue>[] frames,
-	                                        int sequenceStartIndex) {
-		// Need to wrap a copy of the instructions in its own InsnList
-		// so that instructions have 'getNext()' and 'getPrevious()' set properly.
-		Map<LabelNode, LabelNode> clonedLabels = Collections.emptyMap();
-		InsnList block = new InsnList();
-		for (AbstractInsnNode insn : sequence)
-			block.add(insn.clone(clonedLabels));
+ @Nonnull
+ private ReValue evaluateTopFromSequence(@Nonnull JvmTransformerContext context,
+                                         @Nonnull MethodNode method,
+                                         @Nonnull List<AbstractInsnNode> sequence,
+                                         @Nonnull ReValue topValue,
+                                         @Nonnull Frame<ReValue>[] frames,
+                                         int sequenceStartIndex) {
+ 	// Need to wrap a copy of the instructions in its own InsnList
+ 	// so that instructions have 'getNext()' and 'getPrevious()' set properly.
+ 	Map<LabelNode, LabelNode> clonedLabels = Collections.emptyMap();
+ 	InsnList block = new InsnList();
+ 	for (AbstractInsnNode insn : sequence)
+ 		block.add(insn.clone(clonedLabels));
 
-		// Setup evaluator. We generally only support linear folding, so having the execution step limit
-		// match the sequence length with a little leeway should be alright.
-		final int maxSteps = sequence.size() + 10;
-		ReFrame initialBlockFrame = (ReFrame) frames[Math.max(0, sequenceStartIndex)];
-		ReEvaluator evaluator = new ReEvaluator(context.getWorkspace(), context.newInterpreter(inheritanceGraph), maxSteps);
+ 	// Setup evaluator. We generally only support linear folding, so having the execution step limit
+ 	// match the sequence length with a little leeway should be alright.
+ 	final int maxSteps = sequence.size() + 10;
+ 	ReFrame initialBlockFrame = (ReFrame) frames[Math.max(0, sequenceStartIndex)];
+ 	ReEvaluator evaluator = new ReEvaluator(context.getWorkspace(), context.newInterpreter(inheritanceGraph), maxSteps);
 
-		// Evaluate the sequence and return the result.
-		try {
-			ReValue result = evaluator.evaluateBlock(block, initialBlockFrame, method.access);
-			if (Objects.equals(result.type(), topValue.type())) // Sanity check
-				return result;
-		} catch (ReEvaluationException ignored) {}
+ 	// Evaluate the sequence and return the result.
+ 	try {
+ 		ReValue result = evaluator.evaluateBlock(block, initialBlockFrame, method.access);
+		
+ 	} catch (ReEvaluationException ignored) {}
 
-		// Evaluation failed, this is to be expected as some cases cannot always be evaluated.
-		return topValue;
-	}
+ 	// Evaluation failed, this is to be expected as some cases cannot always be evaluated.
+ 	return topValue;
+ }
 
 	/**
 	 * @param instructions
