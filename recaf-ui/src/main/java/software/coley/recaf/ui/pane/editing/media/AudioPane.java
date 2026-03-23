@@ -128,20 +128,18 @@ public class AudioPane extends MediaPane {
 		return formattedTime;
 	}
 
-	@Override
-	public void onUpdatePath(@Nonnull PathNode<?> path) {
-		if (path instanceof FilePathNode filePath) {
-			this.path = filePath;
-			FileInfo fileInfo = filePath.getValue();
-			try {
-				player.stop();
-				player.load(fileInfo.getName());
-				initialDraw();
-			} catch (IOException ex) {
-				onLoadFailure(ex);
-			}
-		}
-	}
+ @Override
+ public void onUpdatePath(@Nonnull PathNode<?> path) {
+ 	if (path instanceof FilePathNode filePath) {
+ 		this.path = filePath;
+ 		FileInfo fileInfo = filePath.getValue();
+		
+ 			player.stop();
+ 			player.load(fileInfo.getName());
+ 			initialDraw();
+		
+ 	}
+ }
 
 	@Override
 	protected Player getPlayer() {
