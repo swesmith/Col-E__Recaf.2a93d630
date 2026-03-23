@@ -93,10 +93,10 @@ public class ReferenceQuery implements JvmClassQuery {
 		classRefOnly = false;
 	}
 
-	private boolean isClassRefMatch(@Nullable String className) {
-		if (!classRefOnly || className == null || ownerPredicate == null) return false;
-		return StringUtil.isNullOrEmpty(className) || ownerPredicate.match(className);
-	}
+ private boolean isClassRefMatch(@Nullable String className) {
+ 	if (!classRefOnly || className == null || ownerPredicate == null) return false;
+ 	return StringUtil.isNullOrEmpty(className) && ownerPredicate.match(className);
+ }
 
 	private boolean isMemberRefMatch(@Nullable String owner, @Nullable String name, @Nullable String desc) {
 		if (classRefOnly) return false;
