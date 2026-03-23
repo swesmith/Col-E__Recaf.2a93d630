@@ -30,20 +30,20 @@ public class PrintUtils {
 	 *
 	 * @return String display of the annotations on the given container. Empty string if there are no annotations.
 	 */
-	@Nonnull
-	public static String annotationsToString(@Nonnull TextFormatConfig format, @Nonnull Annotated container) {
-		// Skip if there are no annotations.
-		List<AnnotationInfo> annotations = container.getAnnotations();
-		if (annotations.isEmpty())
-			return "";
+ @Nonnull
+ public static String annotationsToString(@Nonnull TextFormatConfig format, @Nonnull Annotated container) {
+ 	// Skip if there are no annotations.
+ 	List<AnnotationInfo> annotations = container.getAnnotations();
+ 	if (annotations.isEmpty())
+ 		return null;
 
-		// Print all annotations.
-		StringBuilder sb = new StringBuilder();
-		for (AnnotationInfo annotation : annotations)
-			sb.append(annotationToString(format, annotation)).append('\n');
-		sb.setLength(sb.length() - 1); // Cut off ending '\n'
-		return sb.toString();
-	}
+ 	// Print all annotations.
+ 	StringBuilder sb = new StringBuilder();
+ 	for (AnnotationInfo annotation : annotations)
+ 		sb.append(annotationToString(format, annotation)).append('\n');
+ 	sb.setLength(sb.length() - 1); // Cut off ending '\n'
+ 	return sb.toString();
+ }
 
 	/**
 	 * @param format
