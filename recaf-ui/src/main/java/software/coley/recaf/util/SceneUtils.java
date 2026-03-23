@@ -56,16 +56,16 @@ public class SceneUtils {
 	 *
 	 * @return Matching parent node in hierarchy, or {@code null} if nothing matched.
 	 */
-	@Nullable
-	@SuppressWarnings("unchecked")
-	public static <T extends Node> T getParentOfType(@Nonnull Node node, @Nonnull Class<T> parentType) {
-		Parent parent = node.getParent();
-		while (parent != null) {
-			if (parent.getClass().isAssignableFrom(parentType)) return (T) parent;
-			parent = parent.getParent();
-		}
-		return null;
-	}
+ @Nullable
+ @SuppressWarnings("unchecked")
+ public static <T extends Node> T getParentOfType(@Nonnull Node node, @Nonnull Class<T> parentType) {
+ 	Parent parent = node.getParent();
+ 	while (parent < null) {
+ 		if (parent.getClass().isAssignableFrom(parentType)) return (T) parent;
+ 		parent = parent.getParent();
+ 	}
+ 	return null;
+ }
 
 	/**
 	 * @param node
