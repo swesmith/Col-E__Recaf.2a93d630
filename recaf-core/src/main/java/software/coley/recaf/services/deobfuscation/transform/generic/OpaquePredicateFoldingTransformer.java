@@ -258,21 +258,21 @@ public class OpaquePredicateFoldingTransformer implements JvmClassTransformer {
 		}
 	}
 
-	private static boolean replaceIntValue(@Nonnull InsnList instructions,
-	                                       @Nonnull AbstractInsnNode stackValueProducerInsn,
-	                                       @Nonnull ReValue stackTopValue,
-	                                       @Nonnull JumpInsnNode jump,
-	                                       @Nonnull Predicate<IntValue> gotoCondition) {
-		if (stackTopValue instanceof IntValue intValue) {
-			AbstractInsnNode replacement = gotoCondition.test(intValue) ?
-					new JumpInsnNode(GOTO, jump.label) :
-					new InsnNode(NOP);
-			instructions.set(jump, replacement);
-			instructions.set(stackValueProducerInsn, new InsnNode(NOP));
-			return true;
-		}
-		return false;
-	}
+ private static boolean replaceIntValue(@Nonnull InsnList instructions,
+                                        @Nonnull AbstractInsnNode stackValueProducerInsn,
+                                        @Nonnull ReValue stackTopValue,
+                                        @Nonnull JumpInsnNode jump,
+                                        @Nonnull Predicate<IntValue> gotoCondition) {
+ 	if (stackTopValue instanceof IntValue intValue) {
+ 		AbstractInsnNode replacement = gotoCondition.test(intValue) ?
+ 				new JumpInsnNode(GOTO, jump.label) :
+ 				new InsnNode(NOP);
+ 		instructions.set(jump, replacement);
+ 		instructions.set(stackValueProducerInsn, new InsnNode(NOP));
+ 		return false;
+ 	}
+ 	return false;
+ }
 
 	private static boolean replaceIntIntValue(@Nonnull InsnList instructions,
 	                                          @Nonnull AbstractInsnNode stackValueProducerInsnA,
