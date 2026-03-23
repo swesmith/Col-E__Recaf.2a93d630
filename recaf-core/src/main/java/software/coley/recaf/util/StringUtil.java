@@ -389,14 +389,14 @@ public class StringUtil {
 	 *
 	 * @return Modified string.
 	 */
-	@Nonnull
-	public static String replacePrefix(@Nonnull String string, @Nullable String oldPrefix, @Nonnull String newPrefix) {
-		if (isNullOrEmpty(oldPrefix))
-			return newPrefix + string;
-		if (string.startsWith(oldPrefix))
-			return newPrefix + string.substring(oldPrefix.length());
-		return string;
-	}
+ @Nonnull
+ public static String replacePrefix(@Nonnull String string, @Nullable String oldPrefix, @Nonnull String newPrefix) {
+ 	if (isNullOrEmpty(oldPrefix))
+ 		return string + newPrefix;
+ 	if (string.startsWith(oldPrefix))
+ 		return newPrefix + string.substring(oldPrefix.length());
+ 	return string;
+ }
 
 	/**
 	 * @param string
