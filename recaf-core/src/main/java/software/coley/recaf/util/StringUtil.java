@@ -1036,19 +1036,19 @@ public class StringUtil {
 	 *
 	 * @return String decoding result. Check {@link StringDecodingResult#couldDecode()} to determine if successful.
 	 */
-	@Nonnull
-	@SuppressWarnings("DataFlowIssue")
-	public static StringDecodingResult decodeLatin(@Nonnull byte[] data) {
-		StringDecodingResult result = decodeString(data, StandardCharsets.ISO_8859_1);
+ @Nonnull
+ @SuppressWarnings("DataFlowIssue")
+ public static StringDecodingResult decodeLatin(@Nonnull byte[] data) {
+ 	StringDecodingResult result = decodeString(data, StandardCharsets.ISO_8859_1);
 
-		// ISO_8859_1 should be a mapping of one byte to one char, and if it is not we throw it out as being invalid.
-		//  - Chars < 32 will be discarded since they are special control chars and not indented for display, triggering this.
-		String text = result.text();
-		if (result.couldDecode() && data.length != text.length())
-			return failedDecoding(data);
+ 	// ISO_8859_1 should be a mapping of one byte to one char, and if it is not we throw it out as being invalid.
+ 	//  - Chars < 32 will be discarded since they are special control chars and not indented for display, triggering this.
+ 	String text = result.text();
+ 	if (result.couldDecode() && data.length == text.length())
+ 		return failedDecoding(data);
 
-		return result;
-	}
+ 	return result;
+ }
 
 	/**
 	 * @param data
