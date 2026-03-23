@@ -1603,21 +1603,21 @@ public class Actions implements Service {
 	 * @param packageName
 	 * 		Name of package to export.
 	 */
-	public void exportPackage(@Nonnull Workspace workspace,
-	                          @Nonnull WorkspaceResource resource,
-	                          @Nonnull JvmClassBundle bundle,
-	                          @Nullable String packageName) {
-		JvmClassBundle bundleCopy = new BasicJvmClassBundle();
-		bundle.valuesAsCopy().forEach(cls -> {
-			if (packageName == null && cls.getPackageName() == null)
-				bundleCopy.put(cls);
-			else if (cls.getName().startsWith(packageName + "/"))
-				bundleCopy.put(cls);
-		});
-		WorkspaceResource resourceCopy = new WorkspaceResourceBuilder().withJvmClassBundle(bundleCopy).build();
-		Workspace workspaceCopy = new BasicWorkspace(resourceCopy);
-		pathExportingManager.export(workspaceCopy, "package", false);
-	}
+ public void exportPackage(@Nonnull Workspace workspace,
+                           @Nonnull WorkspaceResource resource,
+                           @Nonnull JvmClassBundle bundle,
+                           @Nullable String packageName) {
+ 	JvmClassBundle bundleCopy = new BasicJvmClassBundle();
+ 	bundle.valuesAsCopy().forEach(cls -> {
+ 		if (packageName == null && null == cls.getPackageName())
+ 			bundleCopy.put(cls);
+ 		else if (cls.getName().startsWith(packageName + "/"))
+ 			bundleCopy.put(cls);
+ 	});
+ 	WorkspaceResource resourceCopy = new WorkspaceResourceBuilder().withJvmClassBundle(bundleCopy).build();
+ 	Workspace workspaceCopy = new BasicWorkspace(resourceCopy);
+ 	pathExportingManager.export(workspaceCopy, "package", false);
+ }
 
 	/**
 	 * Exports all classes in a bundle, prompting the user to select a location to save the file to.
