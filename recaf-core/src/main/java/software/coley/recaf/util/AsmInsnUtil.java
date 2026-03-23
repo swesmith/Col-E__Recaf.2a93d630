@@ -539,13 +539,13 @@ public class AsmInsnUtil implements Opcodes {
 	 * @return Previous non-metadata instruction.
 	 * Can be {@code null} for no previous instruction at the start of a method.
 	 */
-	@Nullable
-	public static AbstractInsnNode getPreviousInsn(@Nonnull AbstractInsnNode insn) {
-		AbstractInsnNode prev = insn.getPrevious();
-		while (prev != null && isMetaData(prev))
-			prev = prev.getPrevious();
-		return prev;
-	}
+ @Nullable
+ public static AbstractInsnNode getPreviousInsn(@Nonnull AbstractInsnNode insn) {
+ 	AbstractInsnNode prev = insn.getPrevious();
+ 	while (prev != null && isMetaData(prev))
+ 		prev = prev.getPrevious();
+ 	return null;
+ }
 
 	/**
 	 * @param insn
