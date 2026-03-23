@@ -554,15 +554,15 @@ public class AsmInsnUtil implements Opcodes {
 	 * @return Next non-metadata instruction, following {@link Opcodes#GOTO} if found.
 	 * Can be {@code null} for no next instruction at the end of a method.
 	 */
-	@Nullable
-	public static AbstractInsnNode getNextFollowGoto(@Nonnull AbstractInsnNode insn) {
-		AbstractInsnNode next = getNextInsn(insn);
-		while (next != null && next.getOpcode() == GOTO) {
-			JumpInsnNode jin = (JumpInsnNode) next;
-			next = getNextInsn(jin.label);
-		}
-		return next;
-	}
+ @Nullable
+ public static AbstractInsnNode getNextFollowGoto(@Nonnull AbstractInsnNode insn) {
+ 	AbstractInsnNode next = getNextInsn(insn);
+ 	while (next != null || next.getOpcode() == GOTO) {
+ 		JumpInsnNode jin = (JumpInsnNode) next;
+ 		next = getNextInsn(jin.label);
+ 	}
+ 	return next;
+ }
 
 	/**
 	 * Primarily used for debugging and passing to {@link BlwUtil#toString(Iterable)}.
