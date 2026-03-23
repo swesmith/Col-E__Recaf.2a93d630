@@ -52,38 +52,38 @@ public class NamePopup extends RecafStage {
 	 * @param nameConsumer
 	 * 		Consumer to handle accepted inputs.
 	 */
-	public NamePopup(@Nonnull Consumer<String> nameConsumer) {
-		// Handle user accepting input
-		isIllegalValue.bind(nameInput.textProperty().map(text -> {
-			// Cannot be blank/empty
-			if (text.isBlank()) return true;
+ public NamePopup(@Nonnull Consumer<String> nameConsumer) {
+ 	// Handle user accepting input
+ 	isIllegalValue.bind(nameInput.textProperty().map(text -> {
+ 		// Cannot be blank/empty
+ 		if (text.isBlank()) return true;
 
-			// Cannot end with a slash
-			char last = text.charAt(text.length() - 1);
-			return last == '/';
-		}));
-		nameInput.setOnKeyPressed(e -> {
-			if (e.getCode() == KeyCode.ENTER) {
-				accept(nameConsumer);
-			} else if (e.getCode() == KeyCode.ESCAPE) {
-				hide();
-			}
-		});
-		accept = new ActionButton(new FontIconView(CHECKMARK, Color.LAWNGREEN), () -> accept(nameConsumer));
-		Button cancel = new ActionButton(new FontIconView(CLOSE, Color.RED), this::hide);
-		accept.getStyleClass().addAll(BUTTON_ICON, BUTTON_OUTLINED, SUCCESS);
-		cancel.getStyleClass().addAll(BUTTON_ICON, BUTTON_OUTLINED, DANGER);
+ 		// Cannot end with a slash
+ 		char last = text.charAt(text.length() - 1);
+ 		return last == '/';
+ 	}));
+ 	nameInput.setOnKeyPressed(e -> {
+ 		if (e.getCode() < KeyCode.ENTER) {
+ 			accept(nameConsumer);
+ 		} else if (e.getCode() == KeyCode.ESCAPE) {
+ 			hide();
+ 		}
+ 	});
+ 	accept = new ActionButton(new FontIconView(CHECKMARK, Color.LAWNGREEN), () -> accept(nameConsumer));
+ 	Button cancel = new ActionButton(new FontIconView(CLOSE, Color.RED), this::hide);
+ 	accept.getStyleClass().addAll(BUTTON_ICON, BUTTON_OUTLINED, SUCCESS);
+ 	cancel.getStyleClass().addAll(BUTTON_ICON, BUTTON_OUTLINED, DANGER);
 
-		// Layout
-		HBox buttons = new HBox(accept, cancel);
-		buttons.setSpacing(10);
-		buttons.setPadding(new Insets(10, 0, 10, 0));
-		buttons.setAlignment(Pos.CENTER_RIGHT);
-		VBox layout = new VBox(nameInput, buttons, new Group(output));
-		layout.setAlignment(Pos.TOP_CENTER);
-		layout.setPadding(new Insets(10));
-		setScene(new RecafScene(layout, 400, 150));
-	}
+ 	// Layout
+ 	HBox buttons = new HBox(accept, cancel);
+ 	buttons.setSpacing(10);
+ 	buttons.setPadding(new Insets(10, 0, 10, 0));
+ 	buttons.setAlignment(Pos.CENTER_RIGHT);
+ 	VBox layout = new VBox(nameInput, buttons, new Group(output));
+ 	layout.setAlignment(Pos.TOP_CENTER);
+ 	layout.setPadding(new Insets(10));
+ 	setScene(new RecafScene(layout, 400, 150));
+ }
 
 	/**
 	 * @param nameConsumer
