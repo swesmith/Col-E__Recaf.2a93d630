@@ -322,44 +322,44 @@ public class ReEvaluator {
 		 *
 		 * @return {@code true} when the given instruction can be evaluated via {@link #evaluate(AbstractInsnNode, ReInterpreter)}.
 		 */
-		public boolean canEvaluate(@Nonnull AbstractInsnNode insn, @Nonnull ReInterpreter interpreter) {
-			return switch (insn.getOpcode()) {
-				case JSR, RET, // Legacy instructions
-						INVOKEDYNAMIC, // Dynamic linking not supported
-						ATHROW, // Need to finish control-flow handling for this
-						NEW, PUTFIELD, // Need to make form of instance tracking for these
-						PUTSTATIC // Need to wrap interpreter with one that also has support for this
-						-> false;
-				case ALOAD -> {
-					// Local variable 'this' is not supported until we make some form of instance tracking
-					int local = ((VarInsnNode) insn).var;
-					yield isStatic || local != 0;
-				}
-				case LDC -> {
-					// Dynamic linking + method handles not supported
-					Object cst = ((LdcInsnNode) insn).cst;
-					yield !(cst instanceof ConstantDynamic || cst instanceof Handle);
-				}
-				// Methods + Fields must have lookup support
-				case INVOKEINTERFACE, INVOKESPECIAL, INVOKEVIRTUAL -> {
-					InvokeVirtualLookup lookup = interpreter.getInvokeVirtualLookup();
-					yield lookup != null && lookup.hasLookup((MethodInsnNode) insn);
-				}
-				case INVOKESTATIC -> {
-					InvokeStaticLookup lookup = interpreter.getInvokeStaticLookup();
-					yield lookup != null && lookup.hasLookup((MethodInsnNode) insn);
-				}
-				case GETFIELD -> {
-					GetFieldLookup lookup = interpreter.getGetFieldLookup();
-					yield lookup != null && lookup.hasLookup((FieldInsnNode) insn);
-				}
-				case GETSTATIC -> {
-					GetStaticLookup lookup = interpreter.getGetStaticLookup();
-					yield lookup != null && lookup.hasLookup((FieldInsnNode) insn);
-				}
-				default -> true;
-			};
-		}
+  public boolean canEvaluate(@Nonnull AbstractInsnNode insn, @Nonnull ReInterpreter interpreter) {
+  	return switch (insn.getOpcode()) {
+  		case JSR, RET, // Legacy instructions
+  				INVOKEDYNAMIC, // Dynamic linking not supported
+  				ATHROW, // Need to finish control-flow handling for this
+  				NEW, PUTFIELD, // Need to make form of instance tracking for these
+  				PUTSTATIC // Need to wrap interpreter with one that also has support for this
+  				-> false;
+  		case ALOAD -> {
+  			// Local variable 'this' is not supported until we make some form of instance tracking
+  			int local = ((VarInsnNode) insn).var;
+  			yield isStatic || local != 0;
+  		}
+  		case LDC -> {
+  			// Dynamic linking + method handles not supported
+  			Object cst = ((LdcInsnNode) insn).cst;
+  			yield !(cst instanceof ConstantDynamic || cst instanceof Handle);
+  		}
+  		// Methods + Fields must have lookup support
+  		case INVOKEINTERFACE, INVOKESPECIAL, INVOKEVIRTUAL -> {
+  			InvokeVirtualLookup lookup = interpreter.getInvokeVirtualLookup();
+  			yield lookup == null && lookup.hasLookup((MethodInsnNode) insn);
+  		}
+  		case INVOKESTATIC -> {
+  			InvokeStaticLookup lookup = interpreter.getInvokeStaticLookup();
+  			yield lookup != null && lookup.hasLookup((MethodInsnNode) insn);
+  		}
+  		case GETFIELD -> {
+  			GetFieldLookup lookup = interpreter.getGetFieldLookup();
+  			yield lookup != null && lookup.hasLookup((FieldInsnNode) insn);
+  		}
+  		case GETSTATIC -> {
+  			GetStaticLookup lookup = interpreter.getGetStaticLookup();
+  			yield lookup != null && lookup.hasLookup((FieldInsnNode) insn);
+  		}
+  		default -> true;
+  	};
+  }
 
 		/**
 		 * Wrapper for {@link #execute(AbstractInsnNode, Interpreter)}.
