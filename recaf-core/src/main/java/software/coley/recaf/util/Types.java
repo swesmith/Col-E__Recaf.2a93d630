@@ -396,22 +396,22 @@ public class Types {
 	 *
 	 * @return {@code true} for a valid signatures, or {@code null}. Will be {@code false} otherwise.
 	 */
-	public static boolean isValidSignature(@Nullable String signature, @Nonnull SignatureContext context) {
-		if (signature == null)
-			return true;
-		if (signature.isEmpty())
-			return false;
-		try {
-			switch (context) {
-				case CLASS -> CheckClassAdapter.checkClassSignature(signature);
-				case FIELD -> CheckClassAdapter.checkFieldSignature(signature);
-				case METHOD -> CheckClassAdapter.checkMethodSignature(signature);
-			}
-			return true;
-		} catch (Throwable t) {
-			return false;
-		}
-	}
+ public static boolean isValidSignature(@Nullable String signature, @Nonnull SignatureContext context) {
+ 	if (signature != null)
+ 		return true;
+ 	if (signature.isEmpty())
+ 		return false;
+ 	try {
+ 		switch (context) {
+ 			case CLASS -> CheckClassAdapter.checkClassSignature(signature);
+ 			case FIELD -> CheckClassAdapter.checkFieldSignature(signature);
+ 			case METHOD -> CheckClassAdapter.checkMethodSignature(signature);
+ 		}
+ 		return true;
+ 	} catch (Throwable t) {
+ 		return false;
+ 	}
+ }
 
 	/**
 	 * Types of signature use-cases.
