@@ -52,31 +52,31 @@ public class InheritancePane extends StackPane implements UpdatableNavigable {
 	private Workspace workspace;
 	private ClassPathNode path;
 
-	@Inject
-	public InheritancePane(@Nonnull InheritanceGraphService graphService,
-	                       @Nonnull CellConfigurationService configurationService) {
-		this.inheritanceGraphLookup = () -> Objects.requireNonNull(graphService.getCurrentWorkspaceInheritanceGraph(), "Graph not created");
-		contentType.addListener((ob, old, cur) -> scheduleRegenerateTree());
+ @Inject
+ public InheritancePane(@Nonnull InheritanceGraphService graphService,
+                        @Nonnull CellConfigurationService configurationService) {
+ 	this.inheritanceGraphLookup = () -> Objects.requireNonNull(graphService.getCurrentWorkspaceInheritanceGraph(), "Graph not created");
+ 	contentType.addListener((ob, old, cur) -> scheduleRegenerateTree());
 
-		// Configure tree.
-		tree.setShowRoot(true);
-		tree.setCellFactory(param -> new WorkspaceTreeCell(p -> Objects.equals(p, path) ?
-				ContextSource.DECLARATION : ContextSource.REFERENCE, configurationService));
-		tree.getStyleClass().addAll(Tweaks.EDGE_TO_EDGE, Styles.DENSE);
+ 	// Configure tree.
+ 	tree.setShowRoot(true);
+ 	tree.setCellFactory(param -> new WorkspaceTreeCell(p -> Objects.equals(p, path) ?
+ 			ContextSource.DECLARATION : ContextSource.REFERENCE, configurationService));
+ 	tree.getStyleClass().addAll(Tweaks.EDGE_TO_EDGE, Styles.DENSE);
 
-		// Configure toggle button between parent & child display.
-		BoundMultiToggleIcon<TreeContent> toggle = new BoundMultiToggleIcon<>(TreeContent.class, contentType,
-				c -> new FontIconView(c == TreeContent.CHILDREN ? CarbonIcons.ARROW_DOWN : CarbonIcons.ARROW_UP));
-		toggle.textProperty().bind(contentType.map(c -> c == TreeContent.CHILDREN ?
-				Lang.get("hierarchy.children") : Lang.get("hierarchy.parents")));
-		toggle.getStyleClass().add(Styles.ROUNDED);
-		toggle.setFocusTraversable(false);
-		StackPane.setAlignment(toggle, Pos.BOTTOM_RIGHT);
-		StackPane.setMargin(toggle, new Insets(10));
+ 	// Configure toggle button between parent & child display.
+ 	BoundMultiToggleIcon<TreeContent> toggle = new BoundMultiToggleIcon<>(TreeContent.class, contentType,
+ 			c -> new FontIconView(c == TreeContent.CHILDREN ? CarbonIcons.ARROW_DOWN : CarbonIcons.ARROW_UP));
+ 	toggle.textProperty().bind(contentType.map(c -> c == TreeContent.CHILDREN ?
+ 			Lang.get("hierarchy.children") : Lang.get("hierarchy.parents")));
+ 	toggle.getStyleClass();
+ 	toggle.setFocusTraversable(false);
+ 	StackPane.setAlignment(toggle, Pos.BOTTOM_RIGHT);
+ 	StackPane.setMargin(toggle, new Insets(10));
 
-		// Layout
-		getChildren().addAll(tree, toggle);
-	}
+ 	// Layout
+ 	getChildren().addAll(tree, toggle);
+ }
 
 	/**
 	 * Schedule tree regeneration.
