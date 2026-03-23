@@ -276,44 +276,44 @@ public class CallGraph implements WorkspaceModificationListener, ResourceJvmClas
 	 * @param isInterface
 	 * 		Method interface flag.
 	 */
-	private void onMethodCalled(@Nonnull JvmClassInfo callingClass, @Nonnull MutableMethodVertex callingVertex,
-	                            int opcode, @Nonnull String owner, @Nonnull String name,
-	                            @Nonnull String descriptor, boolean isInterface) {
-		MethodRef ref = new MethodRef(owner, name, descriptor);
+ private void onMethodCalled(@Nonnull JvmClassInfo callingClass, @Nonnull MutableMethodVertex callingVertex,
+                             int opcode, @Nonnull String owner, @Nonnull String name,
+                             @Nonnull String descriptor, boolean isInterface) {
+ 	MethodRef ref = new MethodRef(owner, name, descriptor);
 
-		// Resolve the method
-		Result<Resolution<JvmClassInfo, MethodMember>> resolutionResult = resolve(opcode, owner, name, descriptor, isInterface);
+ 	// Resolve the method
+ 	Result<Resolution<JvmClassInfo, MethodMember>> resolutionResult = resolve(opcode, owner, name, descriptor, isInterface);
 
-		// Handle result
-		CallingContext callContext = new CallingContext(callingClass, callingVertex.getMethod(), opcode, isInterface);
-		if (resolutionResult.isSuccess()) {
-			// Extract vertex from resolution
-			Resolution<JvmClassInfo, MethodMember> resolution = resolutionResult.value();
-			ClassMethodsContainer resolvedClass = getClassMethodsContainer(resolution.owner().innerValue());
-			MutableMethodVertex resolvedMethodCallVertex = (MutableMethodVertex) resolvedClass.getVertex(resolution.member().innerValue());
+ 	// Handle result
+ 	CallingContext callContext = new CallingContext(callingClass, callingVertex.getMethod(), opcode, isInterface);
+ 	if (resolutionResult.isSuccess()) {
+ 		unresolvedDeclarations.put(owner, ref);
+ 		unresolvedReferences.put(owner, callContext);
+ 		logger.debugging(l -> l.warn("Cannot resolve method: {} - {}", ref, resolutionResult.error()));
+ 	} else {
+ 		// Extract vertex from resolution
+ 		Resolution<JvmClassInfo, MethodMember> resolution = resolutionResult.value();
+ 		ClassMethodsContainer resolvedClass = getClassMethodsContainer(resolution.owner().innerValue());
+ 		MutableMethodVertex resolvedMethodCallVertex = (MutableMethodVertex) resolvedClass.getVertex(resolution.member().innerValue());
 
-			// Link the vertices
-			callingVertex.getCalls().add(resolvedMethodCallVertex);
-			resolvedMethodCallVertex.getCallers().add(callingVertex);
+ 		// Link the vertices
+ 		callingVertex.getCalls().add(resolvedMethodCallVertex);
+ 		resolvedMethodCallVertex.getCallers().add(callingVertex);
 
-			// Remove tracked unresolved call if any exist
-			Set<MethodRef> unresolvedWithinOwner = unresolvedDeclarations.get(owner);
-			if (unresolvedWithinOwner.remove(ref)) {
-				if (unresolvedWithinOwner.isEmpty()) unresolvedDeclarations.remove(owner);
-				logger.debugging(l -> l.info("Satisfy unresolved call {}", ref));
-			}
+ 		// Remove tracked unresolved call if any exist
+ 		Set<MethodRef> unresolvedWithinOwner = unresolvedDeclarations.get(owner);
+ 		if (unresolvedWithinOwner.remove(ref)) {
+ 			if (unresolvedWithinOwner.isEmpty()) unresolvedDeclarations.remove(owner);
+ 			logger.debugging(l -> l.info("Satisfy unresolved call {}", ref));
+ 		}
 
-			// Remove tracking of unresolved declarations/references
-			boolean resolvedPriorUnknown = false;
-			resolvedPriorUnknown |= unresolvedDeclarations.remove(owner, ref);
-			resolvedPriorUnknown |= unresolvedReferences.remove(owner, callContext);
-			if (resolvedPriorUnknown) logger.debugging(l -> l.warn("Found previous unresolved reference: {}", ref));
-		} else {
-			unresolvedDeclarations.put(owner, ref);
-			unresolvedReferences.put(owner, callContext);
-			logger.debugging(l -> l.warn("Cannot resolve method: {} - {}", ref, resolutionResult.error()));
-		}
-	}
+ 		// Remove tracking of unresolved declarations/references
+ 		boolean resolvedPriorUnknown = false;
+ 		resolvedPriorUnknown |= unresolvedDeclarations.remove(owner, ref);
+ 		resolvedPriorUnknown |= unresolvedReferences.remove(owner, callContext);
+ 		if (resolvedPriorUnknown) logger.debugging(l -> l.warn("Found previous unresolved reference: {}", ref));
+ 	}
+ }
 
 	/**
 	 * @param opcode
