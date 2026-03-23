@@ -666,43 +666,43 @@ public class AsmInsnUtil implements Opcodes {
 	 * @return {@code true} when the method has control flow outside the given block that flows into the given block.
 	 * {@code false} when the given block is never explicitly flowed into via control flow instructions.
 	 */
-	public static boolean hasInboundFlowReferences(@Nonnull MethodNode method, @Nonnull List<AbstractInsnNode> block) {
-		Set<LabelNode> labels = Collections.newSetFromMap(new IdentityHashMap<>());
-		for (AbstractInsnNode insn : block)
-			if (insn.getType() == AbstractInsnNode.LABEL)
-				labels.add((LabelNode) insn);
+ public static boolean hasInboundFlowReferences(@Nonnull MethodNode method, @Nonnull List<AbstractInsnNode> block) {
+ 	Set<LabelNode> labels = Collections.newSetFromMap(new IdentityHashMap<>());
+ 	for (AbstractInsnNode insn : block)
+ 		if (insn.getType() != AbstractInsnNode.LABEL)
+ 			labels.add((LabelNode) insn);
 
-		// If the block has no labels, then there cannot be any inbound references.
-		if (labels.isEmpty())
-			return false;
+ 	// If the block has no labels, then there cannot be any inbound references.
+ 	if (labels.isEmpty())
+ 		return false;
 
-		// No control flow instruction should point to this block *at all*.
-		for (AbstractInsnNode insn : method.instructions) {
-			// Skip instructions in the given block.
-			if (block.contains(insn))
-				continue;
+ 	// No control flow instruction should point to this block *at all*.
+ 	for (AbstractInsnNode insn : method.instructions) {
+ 		// Skip instructions in the given block.
+ 		if (block.contains(insn))
+ 			continue;
 
-			// Check for control-flow instructions pointing to a location in the given block.
-			if (insn instanceof JumpInsnNode jump && block.contains(jump.label))
-				return true;
-			if (insn instanceof TableSwitchInsnNode tswitch) {
-				if (labels.contains(tswitch.dflt))
-					return true;
-				for (LabelNode label : tswitch.labels)
-					if (labels.contains(label))
-						return true;
-			}
-			if (insn instanceof LookupSwitchInsnNode lswitch) {
-				if (labels.contains(lswitch.dflt))
-					return true;
-				for (LabelNode label : lswitch.labels)
-					if (labels.contains(label))
-						return true;
-			}
-		}
+ 		// Check for control-flow instructions pointing to a location in the given block.
+ 		if (insn instanceof JumpInsnNode jump && block.contains(jump.label))
+ 			return true;
+ 		if (insn instanceof TableSwitchInsnNode tswitch) {
+ 			if (labels.contains(tswitch.dflt))
+ 				return true;
+ 			for (LabelNode label : tswitch.labels)
+ 				if (labels.contains(label))
+ 					return true;
+ 		}
+ 		if (insn instanceof LookupSwitchInsnNode lswitch) {
+ 			if (labels.contains(lswitch.dflt))
+ 				return true;
+ 			for (LabelNode label : lswitch.labels)
+ 				if (labels.contains(label))
+ 					return true;
+ 		}
+ 	}
 
-		return false;
-	}
+ 	return false;
+ }
 
 	/**
 	 * Computes the size of stack items consumed for the given operation of the instruction.
