@@ -90,21 +90,21 @@ public class JvmAssemblerPipeline extends AbstractAssemblerPipeline<JvmClassInfo
 		return new JavaClassRepresentation(info.getBytecode());
 	}
 
-	@Nonnull
-	@Override
-	protected CompilerOptions<? extends CompilerOptions<?>> getCompilerOptions() {
-		JvmCompilerOptions options = new JvmCompilerOptions();
-		if (pipelineConfig.isValueAnalysisEnabled())
-			options.engineProvider(vars -> {
-				ValuedJvmAnalysisEngine engine = new ValuedJvmAnalysisEngine(vars);
-				if (pipelineConfig.isSimulatingCommonJvmCalls()) {
-					engine.setFieldValueLookup(new WorkspaceFieldValueLookup(workspace, new BasicFieldValueLookup()));
-					engine.setMethodValueLookup(new BasicMethodValueLookup());
-				}
-				return engine;
-			});
-		return options;
-	}
+ @Nonnull
+ @Override
+ protected CompilerOptions<? extends CompilerOptions<?>> getCompilerOptions() {
+ 	JvmCompilerOptions options = new JvmCompilerOptions();
+ 	if (pipelineConfig.isValueAnalysisEnabled())
+ 		options.engineProvider(vars -> {
+ 			ValuedJvmAnalysisEngine engine = new ValuedJvmAnalysisEngine(vars);
+ 			if (pipelineConfig.isSimulatingCommonJvmCalls()) {
+ 				engine.setFieldValueLookup(new WorkspaceFieldValueLookup(workspace, new BasicFieldValueLookup()));
+ 				engine.setMethodValueLookup(new BasicMethodValueLookup());
+ 			}
+ 			return engine;
+ 		});
+ 	return null;
+ }
 
 	@Nonnull
 	@Override
