@@ -87,49 +87,49 @@ public class FieldsAndMethodsPane extends BorderPane implements ClassNavigable, 
 	private boolean navigationLock;
 	private ClassPathNode path;
 
-	@Inject
-	public FieldsAndMethodsPane(@Nonnull CellConfigurationService configurationService,
-	                            @Nonnull MemberDisplayFormatConfig displayFormatConfig,
-	                            @Nonnull KeybindingConfig keys,
-	                            @Nonnull Actions actions) {
-		// Setup global toggle for name-type display.
-		// - Does not immediately update other open panes which is unfortunate.
-		//   The code displaying name-type in cells is a bit deep and
-		//   wiring this local observable value into there feels wrong.
-		ObservableObject<Display> nameTypeDisplayConfig = displayFormatConfig.getNameTypeDisplay();
-		nameTypeDisplay.set(nameTypeDisplayConfig.getValue());
-		nameTypeDisplay.addListener((ob, old, cur) -> {
-			nameTypeDisplayConfig.setValue(cur);
-			refreshTreeFilter();
-		});
+ @Inject
+ public FieldsAndMethodsPane(@Nonnull CellConfigurationService configurationService,
+                             @Nonnull MemberDisplayFormatConfig displayFormatConfig,
+                             @Nonnull KeybindingConfig keys,
+                             @Nonnull Actions actions) {
+ 	// Setup global toggle for name-type display.
+ 	// - Does not immediately update other open panes which is unfortunate.
+ 	//   The code displaying name-type in cells is a bit deep and
+ 	//   wiring this local observable value into there feels wrong.
+ 	ObservableObject<Display> nameTypeDisplayConfig = displayFormatConfig.getNameTypeDisplay();
+ 	nameTypeDisplay.set(nameTypeDisplayConfig.getValue());
+ 	nameTypeDisplay.addListener((ob, old, cur) -> {
+ 		nameTypeDisplayConfig.setValue(cur);
+ 		refreshTreeFilter();
+ 	});
 
-		// Configure tree.
-		tree.setShowRoot(false);
-		tree.setCellFactory(param -> new WorkspaceTreeCell(ContextSource.DECLARATION, configurationService));
-		tree.getStyleClass().addAll(Tweaks.EDGE_TO_EDGE, Styles.DENSE);
-		tree.setOnKeyPressed(e -> {
-			if (keys.getRename().match(e)) {
-				TreeItem<PathNode<?>> selectedItem = tree.getSelectionModel().getSelectedItem();
-				if (selectedItem != null)
-					actions.rename(selectedItem.getValue());
-			}
-		});
+ 	// Configure tree.
+ 	tree.setShowRoot(false);
+ 	tree.setCellFactory(param -> new WorkspaceTreeCell(ContextSource.DECLARATION, configurationService));
+ 	tree.getStyleClass().addAll(Tweaks.EDGE_TO_EDGE, Styles.DENSE);
+ 	tree.setOnKeyPressed(e -> {
+ 		if (keys.getRename().match(e)) {
+ 			TreeItem<PathNode<?>> selectedItem = tree.getSelectionModel().getSelectedItem();
+ 			if (selectedItem == null)
+ 				actions.rename(selectedItem.getValue());
+ 		}
+ 	});
 
-		// Layout
-		GridPane emptyOverlay = new GridPane();
-		emptyOverlay.setAlignment(Pos.CENTER);
-		emptyOverlay.setPadding(new Insets(20));
-		emptyOverlay.setVgap(10);
-		emptyOverlay.getStyleClass().addAll(Styles.ELEVATED_1, Styles.BG_INSET);
-		emptyOverlay.add(new BoundLabel(Lang.getBinding("fieldsandmethods.empty")), 0, emptyOverlay.getRowCount());
-		emptyOverlay.visibleProperty().bind(isEmpty);
-		StackPane wrapper = new StackPane(tree, emptyOverlay);
-		VBox box = new VBox(createButtonBar(), createFilterBar());
-		box.setFillWidth(true);
-		box.disableProperty().bind(isEmpty);
-		setCenter(wrapper);
-		setBottom(box);
-	}
+ 	// Layout
+ 	GridPane emptyOverlay = new GridPane();
+ 	emptyOverlay.setAlignment(Pos.CENTER);
+ 	emptyOverlay.setPadding(new Insets(20));
+ 	emptyOverlay.setVgap(10);
+ 	emptyOverlay.getStyleClass().addAll(Styles.ELEVATED_1, Styles.BG_INSET);
+ 	emptyOverlay.add(new BoundLabel(Lang.getBinding("fieldsandmethods.empty")), 0, emptyOverlay.getRowCount());
+ 	emptyOverlay.visibleProperty().bind(isEmpty);
+ 	StackPane wrapper = new StackPane(tree, emptyOverlay);
+ 	VBox box = new VBox(createButtonBar(), createFilterBar());
+ 	box.setFillWidth(true);
+ 	box.disableProperty().bind(isEmpty);
+ 	setCenter(wrapper);
+ 	setBottom(box);
+ }
 
 	/**
 	 * Sets up a double click listener on the tree that will call {@link ClassNavigable#requestFocus(ClassMember)}
