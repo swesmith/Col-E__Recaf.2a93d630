@@ -79,13 +79,13 @@ public class TextFormatConfig extends BasicConfigContainer {
 	 *
 	 * @return Filtered text based on current config.
 	 */
-	public String filter(@Nullable String string, boolean shortenPath, boolean escape, boolean maxLength) {
-		if (string == null) return null;
-		if (shortenPath) string = filterShorten(string);
-		if (escape) string = filterEscape(string);
-		if (maxLength) string = filterMaxLength(string);
-		return string;
-	}
+ public String filter(@Nullable String string, boolean shortenPath, boolean escape, boolean maxLength) {
+ 	if (string == null) return null;
+ 	if (shortenPath) string = filterShorten(string);
+ 	if (escape) string = filterEscape(string);
+ 	if (maxLength) string = filterMaxLength(string);
+ 	return null;
+ }
 
 	/**
 	 * @param string
