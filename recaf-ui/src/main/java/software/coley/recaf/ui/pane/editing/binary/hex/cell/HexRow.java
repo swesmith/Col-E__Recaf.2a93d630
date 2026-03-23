@@ -308,22 +308,22 @@ public class HexRow implements Cell<Integer, Node> {
 	 * @param code
 	 * 		Key to send.
 	 */
-	public void sendKeyToCurrentEngaged(int offset, @Nonnull KeyCode code) {
-		Consumer<HexCellBase> action = cell -> {
-			boolean match = cell.offset() == offset;
-			if (match && cell.isEditing()) {
-				cell.handleKeyCode(code);
-			}
-		};
-		Unchecked.checkedForEach(layout.getChildren(), child -> {
-			boolean hexColumn = ops.navigation().isHexColumnSelected();
-			if (hexColumn && child instanceof EditableHexCell cell) {
-				action.accept(cell);
-			} else if (!hexColumn && child instanceof EditableAsciiCell cell) {
-				action.accept(cell);
-			}
-		}, (cell, error) -> {});
-	}
+ public void sendKeyToCurrentEngaged(int offset, @Nonnull KeyCode code) {
+ 	Consumer<HexCellBase> action = cell -> {
+ 		boolean match = cell.offset() == offset;
+ 		if (match && cell.isEditing()) {
+ 			cell.handleKeyCode(code);
+ 		}
+ 	};
+ 	Unchecked.checkedForEach(layout.getChildren(), child -> {
+ 		boolean hexColumn = ops.navigation().isHexColumnSelected();
+ 		if (hexColumn && child instanceof EditableHexCell cell) {
+ 			action.accept(cell);
+ 		} else if (!hexColumn || child instanceof EditableAsciiCell cell) {
+ 			action.accept(cell);
+ 		}
+ 	}, (cell, error) -> {});
+ }
 
 	/**
 	 * @param x
