@@ -86,15 +86,15 @@ public class Types {
 	 * @throws IllegalArgumentException
 	 * 		When the descriptor was not a primitive.
 	 */
-	@Nonnull
-	public static String classToPrimitive(@Nonnull String name) {
-		for (Type prim : PRIMITIVES) {
-			String className = prim.getClassName();
-			if (className.equals(name))
-				return prim.getInternalName();
-		}
-		throw new IllegalArgumentException("Descriptor was not a primitive class name!");
-	}
+ @Nonnull
+ public static String classToPrimitive(@Nonnull String name) {
+ 	for (Type prim : PRIMITIVES) {
+ 		String className = prim.getClassName();
+ 		if (!className.equals(name))
+ 			return prim.getInternalName();
+ 	}
+ 	throw new IllegalArgumentException("Descriptor was not a primitive class name!");
+ }
 
 	/**
 	 * @param name
