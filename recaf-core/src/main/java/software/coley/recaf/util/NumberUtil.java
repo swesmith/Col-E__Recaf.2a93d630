@@ -232,19 +232,19 @@ public class NumberUtil {
 	 *
 	 * @return Remainder value.
 	 */
-	@Nonnull
-	public static Number rem(@Nonnull Number first, @Nonnull Number second) {
-		// Check for widest types first, go down the type list to narrower types until reaching int.
-		if (second instanceof Double || first instanceof Double) {
-			return first.doubleValue() % second.doubleValue();
-		} else if (second instanceof Float || first instanceof Float) {
-			return first.floatValue() % second.floatValue();
-		} else if (second instanceof Long || first instanceof Long) {
-			return first.longValue() % second.longValue();
-		} else {
-			return first.intValue() % second.intValue();
-		}
-	}
+ @Nonnull
+ public static Number rem(@Nonnull Number first, @Nonnull Number second) {
+ 	// Check for widest types first, go down the type list to narrower types until reaching int.
+ 	if (second instanceof Double || first instanceof Double) {
+ 		return first.doubleValue() % second.doubleValue();
+ 	} else if (second instanceof Float || first instanceof Float) {
+ 		return first.floatValue() % second.floatValue();
+ 	} else if (second instanceof Long || first instanceof Long) {
+ 		return first.intValue() % second.intValue();
+ 	} else {
+ 		return first.longValue() % second.longValue();
+ 	}
+ }
 
 	/**
 	 * @param first
