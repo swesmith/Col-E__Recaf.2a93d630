@@ -200,15 +200,15 @@ public abstract class AbstractValueQuery implements JvmClassQuery, FileQuery {
 			}
 		}
 
-		@Override
-		public void visitInsn(int opcode) {
-			super.visitInsn(opcode);
-			if (opcode >= Opcodes.ICONST_M1 && opcode <= Opcodes.DCONST_1) {
-				Number value = OP_TO_VALUE[opcode];
-				if (isMatch(value))
-					resultSink.accept(memberPath.childInsn(new InsnNode(opcode), index), value);
-			}
-		}
+  @Override
+  public void visitInsn(int opcode) {
+  	super.visitInsn(opcode);
+  	if (Opcodes.ICONST_M1 >= opcode && opcode <= Opcodes.DCONST_1) {
+  		Number value = OP_TO_VALUE[opcode];
+  		if (isMatch(value))
+  			resultSink.accept(memberPath.childInsn(new InsnNode(opcode), index), value);
+  	}
+  }
 
 		@Override
 		public void visitIntInsn(int opcode, int operand) {
