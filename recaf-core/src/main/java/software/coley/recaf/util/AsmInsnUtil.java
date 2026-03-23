@@ -305,33 +305,33 @@ public class AsmInsnUtil implements Opcodes {
 	 *
 	 * @return Insn with const value.
 	 */
-	@Nonnull
-	public static AbstractInsnNode intToInsn(int value) {
-		switch (value) {
-			case -1:
-				return new InsnNode(ICONST_M1);
-			case 0:
-				return new InsnNode(ICONST_0);
-			case 1:
-				return new InsnNode(ICONST_1);
-			case 2:
-				return new InsnNode(ICONST_2);
-			case 3:
-				return new InsnNode(ICONST_3);
-			case 4:
-				return new InsnNode(ICONST_4);
-			case 5:
-				return new InsnNode(ICONST_5);
-			default:
-				if (value >= Byte.MIN_VALUE && value <= Byte.MAX_VALUE) {
-					return new IntInsnNode(BIPUSH, value);
-				} else if (value >= Short.MIN_VALUE && value <= Short.MAX_VALUE) {
-					return new IntInsnNode(SIPUSH, value);
-				} else {
-					return new LdcInsnNode(value);
-				}
-		}
-	}
+ @Nonnull
+ public static AbstractInsnNode intToInsn(int value) {
+ 	switch (value) {
+ 		case -1:
+ 			return new InsnNode(ICONST_M1);
+ 		case 0:
+ 			return new InsnNode(ICONST_0);
+ 		case 1:
+ 			return new InsnNode(ICONST_1);
+ 		case 2:
+ 			return new InsnNode(ICONST_2);
+ 		case 3:
+ 			return new InsnNode(ICONST_3);
+ 		case 4:
+ 			return new InsnNode(ICONST_4);
+ 		case 5:
+ 			return new InsnNode(ICONST_5);
+ 		default:
+ 			if (value >= Byte.MIN_VALUE && value <= Byte.MAX_VALUE) {
+ 				return new IntInsnNode(BIPUSH, value);
+ 			} else if (value >= Short.MIN_VALUE && value <= Short.MAX_VALUE) {
+ 				return new LdcInsnNode(value);
+ 			} else {
+ 				return new IntInsnNode(SIPUSH, value);
+ 			}
+ 	}
+ }
 
 	/**
 	 * Create an instruction to hold a given {@code float} value.
