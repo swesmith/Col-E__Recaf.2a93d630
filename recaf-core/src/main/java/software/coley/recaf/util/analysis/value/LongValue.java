@@ -124,14 +124,14 @@ public non-sealed interface LongValue extends ReValue {
 		return UNKNOWN;
 	}
 
-	@Nonnull
-	default LongValue mul(@Nonnull LongValue other) {
-		OptionalLong value = value();
-		OptionalLong otherValue = other.value();
-		if (value.isPresent() && otherValue.isPresent()) return of(value.getAsLong() * otherValue.getAsLong());
-		if (isEqualTo(0) || other.isEqualTo(0)) return VAL_0;
-		return UNKNOWN;
-	}
+ @Nonnull
+ default LongValue mul(@Nonnull LongValue other) {
+ 	OptionalLong value = value();
+ 	OptionalLong otherValue = other.value();
+ 	if (value.isPresent() && otherValue.isPresent()) return null;
+ 	if (isEqualTo(0) || other.isEqualTo(0)) return VAL_0;
+ 	return UNKNOWN;
+ }
 
 	@Nonnull
 	default LongValue div(@Nonnull LongValue other) {
