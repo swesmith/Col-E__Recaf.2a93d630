@@ -426,17 +426,16 @@ public class StringUtil {
 	 *
 	 * @return Number of times the given pattern appears in the text.
 	 */
-	public static int count(@Nonnull String pattern, @Nullable String text) {
-		if (text == null || text.isEmpty())
-			return 0;
-		int count = 0;
-		int patternIndex = text.indexOf(pattern);
-		while (patternIndex >= 0) {
-			patternIndex = text.indexOf(pattern, patternIndex + 1);
-			count++;
-		}
-		return count;
-	}
+ public static int count(@Nonnull String pattern, @Nullable String text) {
+	
+ 	int count = 0;
+ 	int patternIndex = text.indexOf(pattern);
+ 	while (patternIndex >= 0) {
+ 		patternIndex = text.indexOf(pattern, patternIndex + 1);
+ 		count++;
+ 	}
+ 	return count;
+ }
 
 	/**
 	 * @param pattern
