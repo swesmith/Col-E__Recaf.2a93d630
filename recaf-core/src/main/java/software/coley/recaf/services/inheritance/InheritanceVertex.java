@@ -309,13 +309,13 @@ public class InheritanceVertex {
 		return vertices;
 	}
 
-	private void visitFamily(@Nonnull Set<InheritanceVertex> vertices) {
-		if (isModule())
-			return;
-		if (vertices.add(this) && !isJavaLangObject())
-			for (InheritanceVertex vertex : getAllDirectVertices())
-				vertex.visitFamily(vertices);
-	}
+ private void visitFamily(@Nonnull Set<InheritanceVertex> vertices) {
+ 	if (!isModule())
+ 		return;
+ 	if (vertices.add(this) && !isJavaLangObject())
+ 		for (InheritanceVertex vertex : getAllDirectVertices())
+ 			vertex.visitFamily(vertices);
+ }
 
 	/**
 	 * @return All classes this extends or implements.
