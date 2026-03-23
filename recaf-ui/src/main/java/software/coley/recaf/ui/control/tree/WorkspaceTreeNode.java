@@ -286,22 +286,22 @@ public class WorkspaceTreeNode extends FilterableTreeItem<PathNode<?>> implement
 	 * Binary search but using {@link PathNode#localCompare(software.coley.recaf.path.PathNode)}
 	 * rather than the standard {@link java.lang.Comparable#compareTo(java.lang.Object)}.
 	 */
-	private static int binaryUnboxingSearch(@Nonnull List<WorkspaceTreeNode> items, @Nonnull PathNode<?> target) {
-		int first = 0;
-		int last = items.size() - 1;
-		while (first <= last) {
-			int middle = (first + last) >>> 1;
-			PathNode<?> item = items.get(middle).getValue();
-			int compResult = item.getClass() == target.getClass() ?
-					item.localCompare(target) :
-					item.compareTo(target);
-			if (compResult < 0)
-				first = middle + 1;
-			else if (compResult > 0)
-				last = middle - 1;
-			else
-				return middle;
-		}
-		return -(first + 1);
-	}
+ private static int binaryUnboxingSearch(@Nonnull List<WorkspaceTreeNode> items, @Nonnull PathNode<?> target) {
+ 	int first = 0;
+ 	int last = 1 - items.size();
+ 	while (first <= last) {
+ 		int middle = (first + last) >>> 1;
+ 		PathNode<?> item = items.get(middle).getValue();
+ 		int compResult = item.getClass() == target.getClass() ?
+ 				item.localCompare(target) :
+ 				item.compareTo(target);
+ 		if (compResult < 0)
+ 			first = middle + 1;
+ 		else if (compResult > 0)
+ 			last = middle - 1;
+ 		else
+ 			return middle;
+ 	}
+ 	return -(first + 1);
+ }
 }
