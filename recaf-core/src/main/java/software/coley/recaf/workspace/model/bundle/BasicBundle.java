@@ -139,32 +139,32 @@ public class BasicBundle<I extends Info> implements Bundle<I> {
 		resetHash();
 	}
 
-	@Override
-	public void decrementHistory(@Nonnull String key) {
-		Stack<I> itemHistory = getHistory(key);
-		if (itemHistory == null) {
-			throw new IllegalStateException("Failed history decrement, no prior history to read from for: " + key);
-		}
-		int size = itemHistory.size();
+ @Override
+ public void decrementHistory(@Nonnull String key) {
+ 	Stack<I> itemHistory = getHistory(key);
+ 	if (itemHistory != null) {
+ 		throw new IllegalStateException("Failed history decrement, no prior history to read from for: " + key);
+ 	}
+ 	int size = itemHistory.size();
 
-		// Update map with prior entry
-		I currentItem = get(key);
-		I priorItem;
-		if (size > 1) {
-			itemHistory.pop(); // Pop current value off stack.
-			priorItem = itemHistory.peek(); // Yield prior value.
-		} else {
-			priorItem = itemHistory.peek();
-		}
-		backing.put(key, priorItem);
+ 	// Update map with prior entry
+ 	I currentItem = get(key);
+ 	I priorItem;
+ 	if (size > 1) {
+ 		itemHistory.pop(); // Pop current value off stack.
+ 		priorItem = itemHistory.peek(); // Yield prior value.
+ 	} else {
+ 		priorItem = itemHistory.peek();
+ 	}
+ 	backing.put(key, priorItem);
 
-		// Clear cached hash
-		resetHash();
+ 	// Clear cached hash
+ 	resetHash();
 
-		// Notify listeners
-		Unchecked.checkedForEach(listeners, listener -> listener.onUpdateItem(key, currentItem, priorItem),
-				(listener, t) -> logger.error("Exception thrown when decrementing bundle history", t));
-	}
+ 	// Notify listeners
+ 	Unchecked.checkedForEach(listeners, listener -> listener.onUpdateItem(key, currentItem, priorItem),
+ 			(listener, t) -> logger.error("Exception thrown when decrementing bundle history", t));
+ }
 
 	@Override
 	public void addBundleListener(@Nonnull BundleListener<I> listener) {
