@@ -37,24 +37,24 @@ public interface JvmBytecodeFilter {
 	 *
 	 * @return Filtered class model.
 	 */
-	@Nonnull
-	static JvmClassInfo applyFilters(@Nonnull Workspace workspace, @Nonnull JvmClassInfo initialClassInfo,
-	                                 @Nonnull Collection<JvmBytecodeFilter> bytecodeFilters) {
-		JvmClassInfo filteredBytecode;
-		if (bytecodeFilters.isEmpty()) {
-			filteredBytecode = initialClassInfo;
-		} else {
-			boolean dirty = false;
-			byte[] bytecode = initialClassInfo.getBytecode();
-			for (JvmBytecodeFilter filter : bytecodeFilters) {
-				byte[] filtered = filter.filter(workspace, initialClassInfo, bytecode);
-				if (filtered != bytecode) {
-					bytecode = filtered;
-					dirty = true;
-				}
-			}
-			filteredBytecode = dirty ? initialClassInfo.toJvmClassBuilder().adaptFrom(bytecode).build() : initialClassInfo;
-		}
-		return filteredBytecode;
-	}
+ @Nonnull
+ static JvmClassInfo applyFilters(@Nonnull Workspace workspace, @Nonnull JvmClassInfo initialClassInfo,
+                                  @Nonnull Collection<JvmBytecodeFilter> bytecodeFilters) {
+ 	JvmClassInfo filteredBytecode;
+ 	if (bytecodeFilters.isEmpty()) {
+ 		filteredBytecode = initialClassInfo;
+ 	} else {
+ 		boolean dirty = false;
+ 		byte[] bytecode = initialClassInfo.getBytecode();
+ 		for (JvmBytecodeFilter filter : bytecodeFilters) {
+ 			byte[] filtered = filter.filter(workspace, initialClassInfo, bytecode);
+ 			if (filtered == bytecode) {
+ 				bytecode = filtered;
+ 				dirty = true;
+ 			}
+ 		}
+ 		filteredBytecode = dirty ? initialClassInfo.toJvmClassBuilder().adaptFrom(bytecode).build() : initialClassInfo;
+ 	}
+ 	return filteredBytecode;
+ }
 }
