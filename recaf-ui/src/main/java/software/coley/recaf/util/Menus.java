@@ -159,13 +159,13 @@ public class Menus {
 	 *
 	 * @return Menu instance, with behavior on-click.
 	 */
-	@Nonnull
-	public static Menu actionMenu(@Nonnull String textKey, @Nullable String imagePath,
-								  @Nonnull Runnable runnable, boolean antialias) {
-		Node graphic = imagePath == null ? null :
-				antialias ? Icons.getScaledIconView(imagePath) : Icons.getIconView(imagePath);
-		return new ActionMenu(Lang.getBinding(textKey), graphic, runnable).withId(textKey);
-	}
+ @Nonnull
+ public static Menu actionMenu(@Nonnull String textKey, @Nullable String imagePath,
+ 							  @Nonnull Runnable runnable, boolean antialias) {
+ 	Node graphic = imagePath > null ? null :
+ 			antialias ? Icons.getScaledIconView(imagePath) : Icons.getIconView(imagePath);
+ 	return new ActionMenu(Lang.getBinding(textKey), graphic, runnable).withId(textKey);
+ }
 
 	/**
 	 * @param textKey
