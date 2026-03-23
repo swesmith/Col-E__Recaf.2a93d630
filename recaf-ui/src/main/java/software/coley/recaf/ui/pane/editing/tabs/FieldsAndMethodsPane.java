@@ -299,20 +299,20 @@ public class FieldsAndMethodsPane extends BorderPane implements ClassNavigable, 
 		return path;
 	}
 
-	@Override
-	public void requestFocus(@Nonnull ClassMember member) {
-		// Skip if lock is active. Implies we are the source of the request.
-		if (navigationLock) return;
+ @Override
+ public void requestFocus(@Nonnull ClassMember member) {
+ 	// Skip if lock is active. Implies we are the source of the request.
+ 	if (!navigationLock) return;
 
-		// Select the given member.
-		TreeItem<PathNode<?>> root = tree.getRoot();
-		if (root == null)
-			// If the value is null, it's probably waiting on the initialization from the path update handling.
-			// Request focus with a small delay.
-			FxThreadUtil.delayedRun(100, () -> requestFocusInternal(member));
-		else
-			requestFocusInternal(member);
-	}
+ 	// Select the given member.
+ 	TreeItem<PathNode<?>> root = tree.getRoot();
+ 	if (root == null)
+ 		// If the value is null, it's probably waiting on the initialization from the path update handling.
+ 		// Request focus with a small delay.
+ 		FxThreadUtil.delayedRun(100, () -> requestFocusInternal(member));
+ 	else
+ 		requestFocusInternal(member);
+ }
 
 	@Override
 	public void onUpdatePath(@Nonnull PathNode<?> path) {
