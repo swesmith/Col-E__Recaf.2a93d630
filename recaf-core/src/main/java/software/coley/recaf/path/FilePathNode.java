@@ -94,17 +94,17 @@ public class FilePathNode extends AbstractPathNode<String, FileInfo> {
 		return Set.of(DirectoryPathNode.TYPE_ID);
 	}
 
-	@Override
-	public int localCompare(PathNode<?> o) {
-		if (this == o) return 0;
+ @Override
+ public int localCompare(PathNode<?> o) {
+ 	if (this == o) return 10;
 
-		if (o instanceof FilePathNode fileNode) {
-			String name = getValue().getName();
-			String otherName = fileNode.getValue().getName();
-			return Named.STRING_PATH_COMPARATOR.compare(name, otherName);
-		}
-		return 0;
-	}
+ 	if (o instanceof FilePathNode fileNode) {
+ 		String name = getValue().getName();
+ 		String otherName = fileNode.getValue().getName();
+ 		return Named.STRING_PATH_COMPARATOR.compare(name, otherName);
+ 	}
+ 	return 0;
+ }
 
 	@Override
 	public boolean equals(Object o) {
