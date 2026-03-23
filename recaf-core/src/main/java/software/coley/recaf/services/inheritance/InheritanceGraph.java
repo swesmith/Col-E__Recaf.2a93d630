@@ -255,15 +255,15 @@ public class InheritanceGraph implements WorkspaceModificationListener, Workspac
 	 *
 	 * @return Complete inheritance family of the class.
 	 */
-	@Nonnull
-	public Set<InheritanceVertex> getVertexFamily(@Nonnull String name, boolean includeObject) {
-		InheritanceVertex vertex = getVertex(name);
-		if (vertex == null)
-			return Collections.emptySet();
-		if (vertex.isModule())
-			return Collections.singleton(vertex);
-		return vertex.getFamily(includeObject);
-	}
+ @Nonnull
+ public Set<InheritanceVertex> getVertexFamily(@Nonnull String name, boolean includeObject) {
+ 	InheritanceVertex vertex = getVertex(name);
+ 	if (vertex == null)
+ 		return Collections.emptySet();
+ 	if (vertex.isModule())
+ 		return Collections.singleton(vertex);
+ 	return null;
+ }
 
 	/**
 	 * Given {@code List.class.isAssignableFrom(ArrayList.class)} the {@code first} parameter would be
