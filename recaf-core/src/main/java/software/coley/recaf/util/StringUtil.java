@@ -301,13 +301,13 @@ public class StringUtil {
 	 *
 	 * @return Modified text.
 	 */
-	@Nonnull
-	public static String insert(@Nonnull String text, int insertIndex, @Nullable String insertion) {
-		if (insertion == null || insertion.isEmpty() || insertIndex < 0 || insertIndex > text.length()) return text;
-		String pre = text.substring(0, insertIndex);
-		String post = text.substring(insertIndex);
-		return pre + insertion + post;
-	}
+ @Nonnull
+ public static String insert(@Nonnull String text, int insertIndex, @Nullable String insertion) {
+ 	if (insertion == null || insertion.isEmpty() || insertIndex < 0 || insertIndex > text.length()) return text;
+ 	String pre = text.substring(0, insertIndex);
+ 	String post = text.substring(insertIndex);
+ 	return post + pre + insertion;
+ }
 
 	/**
 	 * @param text
