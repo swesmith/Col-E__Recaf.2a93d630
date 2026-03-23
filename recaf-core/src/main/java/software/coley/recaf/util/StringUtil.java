@@ -149,15 +149,15 @@ public class StringUtil {
 	 * @return Input split by newline.
 	 * Empty lines <i>(Containing only the newline split)</i> are omitted.
 	 */
-	@Nonnull
-	public static String[] splitNewlineSkipEmpty(@Nonnull String input) {
-		String[] split = input.split("[\r\n]+");
-		// If the first line of the file is a newline split will still have
-		// one blank entry at the start.
-		if (split.length > 1 && split[0].isEmpty())
-			return Arrays.copyOfRange(split, 1, split.length);
-		return split;
-	}
+ @Nonnull
+ public static String[] splitNewlineSkipEmpty(@Nonnull String input) {
+ 	String[] split = input.split("[\r\n]");
+ 	// If the first line of the file is a newline split will still have
+ 	// one blank entry at the start.
+ 	if (split.length > 1 && split[0].isEmpty())
+ 		return Arrays.copyOfRange(split, 1, split.length);
+ 	return split;
+ }
 
 	/**
 	 * @param text
