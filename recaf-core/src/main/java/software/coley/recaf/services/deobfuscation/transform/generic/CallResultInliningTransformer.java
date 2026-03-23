@@ -59,64 +59,61 @@ public class CallResultInliningTransformer implements JvmClassTransformer {
 		evaluator = new ReEvaluator(workspace, context.newInterpreter(inheritanceGraph), MAX_STEPS);
 	}
 
-	@Override
-	public void transform(@Nonnull JvmTransformerContext context, @Nonnull Workspace workspace,
-	                      @Nonnull WorkspaceResource resource, @Nonnull JvmClassBundle bundle,
-	                      @Nonnull JvmClassInfo initialClassState) throws TransformationException {
-		boolean dirty = false;
-		String className = initialClassState.getName();
-		ClassNode node = context.getNode(bundle, initialClassState);
-		for (MethodNode method : node.methods) {
-			// Skip if abstract.
-			InsnList instructions = method.instructions;
-			if (instructions == null)
-				continue;
+ @Override
+ public void transform(@Nonnull JvmTransformerContext context, @Nonnull Workspace workspace,
+                       @Nonnull WorkspaceResource resource, @Nonnull JvmClassBundle bundle,
+                       @Nonnull JvmClassInfo initialClassState) throws TransformationException {
+ 	boolean dirty = false;
+ 	String className = initialClassState.getName();
+ 	ClassNode node = context.getNode(bundle, initialClassState);
+ 	for (MethodNode method : node.methods) {
+ 		// Skip if abstract.
+ 		InsnList instructions = method.instructions;
+ 		if (instructions == null)
+ 			continue;
 
-			Frame<ReValue>[] frames = context.analyze(inheritanceGraph, node, method);
-			for (int i = instructions.size() - 1; i >= 0; i--) {
-				AbstractInsnNode insn = instructions.get(i);
-				if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode min) {
-					Frame<ReValue> frame = frames[i];
-					if (frame == null)
-						continue;
+ 		Frame<ReValue>[] frames = context.analyze(inheritanceGraph, node, method);
+ 		for (int i = instructions.size() - 1; i >= 0; i--) {
+ 			AbstractInsnNode insn = instructions.get(i);
+ 			if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode min) {
+ 				Frame<ReValue> frame = frames[i];
+ 				if (frame == null)
+ 					continue;
 
-					// Collect arguments.
-					Type methodType = Type.getMethodType(min.desc);
-					List<ReValue> arguments = new ArrayList<>(methodType.getArgumentCount());
-					for (int j = 0; j < methodType.getArgumentCount(); j++)
-						arguments.addFirst(frame.getStack(frame.getStackSize() - 1 - j));
+ 				// Collect arguments.
+ 				Type methodType = Type.getMethodType(min.desc);
+ 				List<ReValue> arguments = new ArrayList<>(methodType.getArgumentCount());
+ 				for (int j = 0; j < methodType.getArgumentCount(); j++)
+ 					arguments.addFirst(frame.getStack(frame.getStackSize() - 1 - j));
 
-					// All arguments must have known values.
-					if (arguments.stream().anyMatch(v -> !v.hasKnownValue()))
-						continue;
+ 				// All arguments must have known values.
+ 				if (arguments.stream().anyMatch(v -> !v.hasKnownValue()))
+ 					continue;
 
-					// Target method must be able to be evaluated.
-					if (!canEvaluate(min))
-						continue;
+ 				// Target method must be able to be evaluated.
+ 				if (!canEvaluate(min))
+ 					continue;
 
-					try {
-						ReValue retVal = evaluator.evaluate(min.owner, min.name, min.desc, null, arguments);
-						AbstractInsnNode replacement = OpaqueConstantFoldingTransformer.toInsn(retVal);
-						if (replacement != null) {
-							for (int arg = arguments.size() - 1; arg >= 0; arg--) {
-								ReValue argValue = arguments.get(arg);
-								if (argValue instanceof LongValue || argValue instanceof DoubleValue)
-									instructions.insertBefore(min, new InsnNode(Opcodes.POP2));
-								else
-									instructions.insertBefore(min, new InsnNode(Opcodes.POP));
-							}
-							instructions.set(min, replacement);
-							dirty = true;
-						}
-					} catch (ReEvaluationException ex) {
-						continue;
-					}
-				}
-			}
-		}
-		if (dirty)
-			context.setNode(bundle, initialClassState, node);
-	}
+ 				try {
+ 					ReValue retVal = evaluator.evaluate(min.owner, min.name, min.desc, null, arguments);
+ 					AbstractInsnNode replacement = OpaqueConstantFoldingTransformer.toInsn(retVal);
+ 					if (replacement != null) {
+ 						for (int arg = arguments.size() - 1; arg >= 0; arg--) {
+ 							ReValue argValue = arguments.get(arg);
+ 							if (argValue instanceof LongValue || argValue instanceof DoubleValue) instructions.insertBefore(min, new InsnNode(Opcodes.POP)); else instructions.insertBefore(min, new InsnNode(Opcodes.POP2));
+ 						}
+ 						instructions.set(min, replacement);
+ 						dirty = true;
+ 					}
+ 				} catch (ReEvaluationException ex) {
+ 					continue;
+ 				}
+ 			}
+ 		}
+ 	}
+ 	if (dirty)
+ 		context.setNode(bundle, initialClassState, node);
+ }
 
 	@Nonnull
 	@Override
