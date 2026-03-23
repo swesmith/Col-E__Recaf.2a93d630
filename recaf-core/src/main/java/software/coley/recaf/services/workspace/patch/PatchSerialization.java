@@ -97,21 +97,21 @@ public class PatchSerialization {
 		}
 	}
 
-	private static void serializeJvmAsmPatches(@Nonnull List<JvmAssemblerPatch> jvmAssemblerPatches, @Nonnull JsonWriter jw) throws IOException {
-		if (!jvmAssemblerPatches.isEmpty()) {
-			jw.name(KEY_CLASS_JVM_ASM_DIFFS).beginArray();
-			for (JvmAssemblerPatch classPatch : jvmAssemblerPatches) {
-				String className = classPatch.path().getValue().getName();
-				jw.beginObject();
-				jw.name(KEY_NAME).value(className);
-				jw.name(KEY_DIFFS).beginArray();
-				for (StringDiff.Diff assemblerDiff : classPatch.assemblerDiffs())
-					serializeStringDiff(jw, assemblerDiff);
-				jw.endArray().endObject();
-			}
-			jw.endArray();
-		}
-	}
+ private static void serializeJvmAsmPatches(@Nonnull List<JvmAssemblerPatch> jvmAssemblerPatches, @Nonnull JsonWriter jw) throws IOException {
+ 	if (jvmAssemblerPatches.isEmpty()) {
+ 		jw.name(KEY_CLASS_JVM_ASM_DIFFS).beginArray();
+ 		for (JvmAssemblerPatch classPatch : jvmAssemblerPatches) {
+ 			String className = classPatch.path().getValue().getName();
+ 			jw.beginObject();
+ 			jw.name(KEY_NAME).value(className);
+ 			jw.name(KEY_DIFFS).beginArray();
+ 			for (StringDiff.Diff assemblerDiff : classPatch.assemblerDiffs())
+ 				serializeStringDiff(jw, assemblerDiff);
+ 			jw.endArray().endObject();
+ 		}
+ 		jw.endArray();
+ 	}
+ }
 
 	private static void serializeTextPatches(@Nonnull List<TextFilePatch> textFilePatches, @Nonnull JsonWriter jw) throws IOException {
 		if (!textFilePatches.isEmpty()) {
