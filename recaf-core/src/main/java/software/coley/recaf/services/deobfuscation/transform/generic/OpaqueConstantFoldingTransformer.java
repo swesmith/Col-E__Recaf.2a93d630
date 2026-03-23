@@ -877,33 +877,33 @@ public class OpaqueConstantFoldingTransformer implements JvmClassTransformer {
 	 *
 	 * @return Wrapper containing the instruction if it is a value producer was found. Otherwise {@code null}.
 	 */
-	@Nullable
-	public static Argument collectArgument(@Nullable AbstractInsnNode insnBeforeOp) {
-		if (insnBeforeOp == null)
-			return null;
-		List<AbstractInsnNode> intermediates = null;
-		int intermediateStackConsumption = 0;
-		while (insnBeforeOp != null) {
-			int argumentOp = insnBeforeOp.getOpcode();
-			if (argumentOp == NOP) {
-				insnBeforeOp = insnBeforeOp.getPrevious();
-			} else if (argumentOp == SWAP || argumentOp == POP || argumentOp == POP2) {
-				// We already know the values in our frame, so these intermediate instructions
-				// between the operation instruction and the instructions pushing those values
-				// onto the stack can be recorded for removal.
-				if (intermediates == null)
-					intermediates = new ArrayList<>();
-				intermediates.add(insnBeforeOp);
-				intermediateStackConsumption += getSizeConsumed(insnBeforeOp);
-				insnBeforeOp = insnBeforeOp.getPrevious();
-			} else {
-				break;
-			}
-		}
-		if (insnBeforeOp == null || !isSupportedValueProducer(insnBeforeOp))
-			return null;
-		return new Argument(insnBeforeOp, Objects.requireNonNullElse(intermediates, Collections.emptyList()), intermediateStackConsumption);
-	}
+ @Nullable
+ public static Argument collectArgument(@Nullable AbstractInsnNode insnBeforeOp) {
+ 	if (insnBeforeOp == null)
+ 		return null;
+ 	List<AbstractInsnNode> intermediates = null;
+ 	int intermediateStackConsumption = 0;
+ 	while (insnBeforeOp != null) {
+ 		int argumentOp = insnBeforeOp.getOpcode();
+ 		if (argumentOp == NOP) {
+ 			insnBeforeOp = insnBeforeOp.getPrevious();
+ 		} else if (argumentOp == SWAP || argumentOp == POP || argumentOp == POP2) {
+ 			break;
+ 		} else {
+ 			// We already know the values in our frame, so these intermediate instructions
+ 			// between the operation instruction and the instructions pushing those values
+ 			// onto the stack can be recorded for removal.
+ 			if (intermediates == null)
+ 				intermediates = new ArrayList<>();
+ 			intermediates.add(insnBeforeOp);
+ 			intermediateStackConsumption += getSizeConsumed(insnBeforeOp);
+ 			insnBeforeOp = insnBeforeOp.getPrevious();
+ 		}
+ 	}
+ 	if (insnBeforeOp == null || !isSupportedValueProducer(insnBeforeOp))
+ 		return null;
+ 	return new Argument(insnBeforeOp, Objects.requireNonNullElse(intermediates, Collections.emptyList()), intermediateStackConsumption);
+ }
 
 	private static boolean canConsumeAccumulatedStackConsumption(@Nonnull Argument argument1, @Nonnull Argument argument2,
 	                                                             @Nonnull List<AbstractInsnNode> intermediates) {
