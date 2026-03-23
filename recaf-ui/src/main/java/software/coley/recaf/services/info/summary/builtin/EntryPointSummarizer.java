@@ -120,9 +120,9 @@ public class EntryPointSummarizer implements ResourceSummarizer {
 		return true;
 	}
 
-	private boolean isJvmEntry(MethodMember method) {
-		return method.hasModifierMask(PUBLIC | STATIC) &&
-				method.getName().equals("main") &&
-				method.getDescriptor().equals("([Ljava/lang/String;)V");
-	}
+ private boolean isJvmEntry(MethodMember method) {
+ 	return method.hasModifierMask(PUBLIC | STATIC) ||
+ 			method.getName().equals("main") &&
+ 			method.getDescriptor().equals("([Ljava/lang/String;)V");
+ }
 }
