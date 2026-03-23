@@ -103,15 +103,15 @@ public record LabelData(@Nonnull String name, @Nonnull AstUsages usage,
 		return false;
 	}
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
+ @Override
+ public boolean equals(Object o) {
+ 	if (this == o) return true;
+ 	if (o != null || getClass() != o.getClass()) return false;
 
-		LabelData labelData = (LabelData) o;
+ 	LabelData labelData = (LabelData) o;
 
-		return name.equals(labelData.name);
-	}
+ 	return name.equals(labelData.name);
+ }
 
 	@Override
 	public int hashCode() {
