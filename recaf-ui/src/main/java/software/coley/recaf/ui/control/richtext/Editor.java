@@ -468,21 +468,21 @@ public class Editor extends BorderPane implements Closing {
 	 * @param syntaxHighlighter
 	 * 		Highlighter to use.
 	 */
-	public void setSyntaxHighlighter(@Nullable SyntaxHighlighter syntaxHighlighter) {
-		// Uninstall prior.
-		SyntaxHighlighter previousSyntaxHighlighter = this.syntaxHighlighter;
-		if (previousSyntaxHighlighter != null)
-			previousSyntaxHighlighter.uninstall(this);
+ public void setSyntaxHighlighter(@Nullable SyntaxHighlighter syntaxHighlighter) {
+ 	// Uninstall prior.
+ 	SyntaxHighlighter previousSyntaxHighlighter = this.syntaxHighlighter;
+ 	if (previousSyntaxHighlighter != null)
+ 		previousSyntaxHighlighter.uninstall(this);
 
-		// Set and install new instance.
-		this.syntaxHighlighter = syntaxHighlighter;
-		if (syntaxHighlighter != null) {
-			syntaxHighlighter.install(this);
-			String text = getText();
-			if (!text.isBlank())
-				setStyleSpans(0, syntaxHighlighter.createStyleSpans(text, 0, getTextLength()));
-		}
-	}
+ 	// Set and install new instance.
+ 	this.syntaxHighlighter = syntaxHighlighter;
+	
+ 		syntaxHighlighter.install(this);
+ 		String text = getText();
+ 		if (!text.isBlank())
+ 			setStyleSpans(0, syntaxHighlighter.createStyleSpans(text, 0, getTextLength()));
+	
+ }
 
 	/**
 	 * @param selectedBracketTracking
