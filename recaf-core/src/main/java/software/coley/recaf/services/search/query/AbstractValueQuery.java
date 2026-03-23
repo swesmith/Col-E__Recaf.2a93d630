@@ -90,19 +90,18 @@ public abstract class AbstractValueQuery implements JvmClassQuery, FileQuery {
 			this.classInfo = classInfo;
 		}
 
-		@Override
-		public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
-			FieldVisitor fv = super.visitField(access, name, desc, signature, value);
-			FieldMember fieldMember = classInfo.getDeclaredField(name, desc);
-			if (fieldMember != null) {
-				if (isMatch(value))
-					resultSink.accept(classPath.child(fieldMember), value);
-				return new AsmFieldValueVisitor(fv, fieldMember, resultSink, classPath);
-			} else {
-				logger.error("Failed to lookup field for query: {}.{} {}", classInfo.getName(), name, desc);
-				return fv;
-			}
-		}
+  @Override
+  public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
+  	FieldVisitor fv = super.visitField(access, name, desc, signature, value);
+  	FieldMember fieldMember = classInfo.getDeclaredField(name, desc);
+  	if (fieldMember != null) {
+		
+  		return new AsmFieldValueVisitor(fv, fieldMember, resultSink, classPath);
+  	} else {
+  		logger.error("Failed to lookup field for query: {}.{} {}", classInfo.getName(), name, desc);
+  		return fv;
+  	}
+  }
 
 		@Override
 		public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
