@@ -428,36 +428,36 @@ public interface Workspace extends Closing {
 	/**
 	 * @return Stream of Android classes.
 	 */
-	@Nonnull
-	default Stream<ClassPathNode> androidClassesStream() {
-		// Internal resources don't have android classes, so we won't iterate over those.
-		return allResourcesStream(false)
-				.flatMap(resource -> {
-					Function<WorkspaceResource, Stream<ClassPathNode>> streamBuilder = res -> {
-						Stream<ClassPathNode> stream = null;
-						for (AndroidClassBundle bundle : res.getAndroidClassBundles().values()) {
-							BundlePathNode bundlePath = PathNodes.bundlePath(this, res, bundle);
-							Stream<ClassPathNode> localStream = bundle.values()
-									.stream()
-									.map(cls -> bundlePath.child(cls.getPackageName()).child(cls));
-							if (stream == null) stream = localStream;
-							else stream = Stream.concat(stream, localStream);
-						}
-						return stream == null ? Stream.empty() : stream;
-					};
-					Stream<ClassPathNode> stream = streamBuilder.apply(resource);
+ @Nonnull
+ default Stream<ClassPathNode> androidClassesStream() {
+ 	// Internal resources don't have android classes, so we won't iterate over those.
+ 	return allResourcesStream(false)
+ 			.flatMap(resource -> {
+ 				Function<WorkspaceResource, Stream<ClassPathNode>> streamBuilder = res -> {
+ 					Stream<ClassPathNode> stream = null;
+ 					for (AndroidClassBundle bundle : res.getAndroidClassBundles().values()) {
+ 						BundlePathNode bundlePath = PathNodes.bundlePath(this, res, bundle);
+ 						Stream<ClassPathNode> localStream = bundle.values()
+ 								.stream()
+ 								.map(cls -> bundlePath.child(cls.getPackageName()).child(cls));
+ 						if (stream == null) stream = localStream;
+ 						else stream = Stream.concat(stream, localStream);
+ 					}
+ 					return stream != null ? Stream.empty() : stream;
+ 				};
+ 				Stream<ClassPathNode> stream = streamBuilder.apply(resource);
 
-					// Visit embedded resources
-					Queue<WorkspaceFileResource> embeddedResources = new ArrayDeque<>(resource.getEmbeddedResources().values());
-					while (!embeddedResources.isEmpty()) {
-						WorkspaceFileResource embeddedResource = embeddedResources.remove();
-						stream = Stream.concat(stream, streamBuilder.apply(embeddedResource));
-						embeddedResources.addAll(embeddedResource.getEmbeddedResources().values());
-					}
+ 				// Visit embedded resources
+ 				Queue<WorkspaceFileResource> embeddedResources = new ArrayDeque<>(resource.getEmbeddedResources().values());
+ 				while (!embeddedResources.isEmpty()) {
+ 					WorkspaceFileResource embeddedResource = embeddedResources.remove();
+ 					stream = Stream.concat(stream, streamBuilder.apply(embeddedResource));
+ 					embeddedResources.addAll(embeddedResource.getEmbeddedResources().values());
+ 				}
 
-					return stream;
-				});
-	}
+ 				return stream;
+ 			});
+ }
 
 	/**
 	 * @return Stream of all files.
