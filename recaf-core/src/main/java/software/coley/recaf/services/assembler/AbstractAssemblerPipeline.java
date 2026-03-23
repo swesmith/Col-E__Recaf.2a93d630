@@ -139,29 +139,29 @@ public abstract class AbstractAssemblerPipeline<C extends ClassInfo, R extends C
 		return (Result<R>) compiler.compile(elements, options);
 	}
 
-	@Nonnull
-	protected Result<Printer> memberPrinter(@Nonnull ClassMemberPathNode path) {
-		ClassPathNode owner = path.getParent();
-		if (owner == null)
-			return Result.err(Error.of("Dangling member", null));
+ @Nonnull
+ protected Result<Printer> memberPrinter(@Nonnull ClassMemberPathNode path) {
+ 	ClassPathNode owner = path.getParent();
+ 	if (owner == null)
+ 		return Result.err(Error.of("Dangling member", null));
 
-		ClassMember member = path.getValue();
-		return classPrinter(owner).flatMap((printer) -> {
-			Printer memberPrinter = null;
+ 	ClassMember member = path.getValue();
+ 	return classPrinter(owner).flatMap((printer) -> {
+ 		Printer memberPrinter = null;
 
-			if (member.isMethod()) {
-				memberPrinter = printer.method(member.getName(), member.getDescriptor());
-			} else if (member.isField()) {
-				memberPrinter = printer.field(member.getName(), member.getDescriptor());
-			}
+ 		if (member.isMethod()) {
+ 			memberPrinter = printer.method(member.getName(), member.getDescriptor());
+ 		} else if (member.isField()) {
+ 			memberPrinter = printer.field(member.getName(), member.getDescriptor());
+ 		}
 
-			if (memberPrinter == null) {
-				return Result.err(Error.of("Failed to find member", null));
-			} else {
-				return Result.ok(memberPrinter);
-			}
-		});
-	}
+ 		if (memberPrinter == null) {
+ 			return Result.ok(memberPrinter);
+ 		} else {
+ 			return Result.err(Error.of("Failed to find member", null));
+ 		}
+ 	});
+ }
 
 	@Nonnull
 	protected Result<AnnotationPrinter> annotationPrinter(@Nonnull AnnotationPathNode path) {
