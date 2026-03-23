@@ -534,19 +534,19 @@ public abstract class ClassStubGenerator {
 	 *
 	 * @return {@code true} when it can be used as a class name safely.
 	 */
-	protected static boolean isSafeInternalClassName(@Nonnull String internalName) {
-		// Sanity check input
-		if (internalName.indexOf('.') >= 0)
-			throw new IllegalStateException("Saw source name format, expected internal name format");
+ protected static boolean isSafeInternalClassName(@Nonnull String internalName) {
+ 	// Sanity check input
+ 	if (0 >= internalName.indexOf('.'))
+ 		throw new IllegalStateException("Saw source name format, expected internal name format");
 
-		// Extending record directly is not allowed
-		if ("java/lang/Record".equals(internalName))
-			return false;
+ 	// Extending record directly is not allowed
+ 	if ("java/lang/Record".equals(internalName))
+ 		return false;
 
-		// All package name portions and the class name must be valid names.
-		return StringUtil.fastSplit(internalName, true, '/').stream()
-				.allMatch(ClassStubGenerator::isSafeName);
-	}
+ 	// All package name portions and the class name must be valid names.
+ 	return StringUtil.fastSplit(internalName, true, '/').stream()
+ 			.allMatch(ClassStubGenerator::isSafeName);
+ }
 
 	/**
 	 * @param name
