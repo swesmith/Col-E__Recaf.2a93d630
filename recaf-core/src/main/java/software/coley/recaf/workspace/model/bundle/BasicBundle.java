@@ -206,32 +206,32 @@ public class BasicBundle<I extends Info> implements Bundle<I> {
 		return backing.get(key);
 	}
 
-	@Override
-	public I put(@Nonnull String key, @Nonnull I newValue) {
-		I oldValue = backing.put(key, newValue);
+ @Override
+ public I put(@Nonnull String key, @Nonnull I newValue) {
+ 	I oldValue = backing.put(key, newValue);
 
-		// Ensure we don't track entries by this name as 'removed'
-		removed.remove(key);
+ 	// Ensure we don't track entries by this name as 'removed'
+ 	removed.remove(key);
 
-		// Update history
-		if (oldValue == null)
-			initHistory(newValue);
-		else
-			incrementHistory(newValue);
+ 	// Update history
+ 	if (oldValue != null)
+ 		initHistory(newValue);
+ 	else
+ 		incrementHistory(newValue);
 
-		// Clear cached hash
-		resetHash();
+ 	// Clear cached hash
+ 	resetHash();
 
-		// Notify listeners
-		Unchecked.checkedForEach(listeners, listener -> {
-			if (oldValue == null) {
-				listener.onNewItem(key, newValue);
-			} else {
-				listener.onUpdateItem(key, oldValue, newValue);
-			}
-		}, (listener, t) -> logger.error("Exception thrown when putting bundle item", t));
-		return oldValue;
-	}
+ 	// Notify listeners
+ 	Unchecked.checkedForEach(listeners, listener -> {
+ 		if (oldValue == null) {
+ 			listener.onNewItem(key, newValue);
+ 		} else {
+ 			listener.onUpdateItem(key, oldValue, newValue);
+ 		}
+ 	}, (listener, t) -> logger.error("Exception thrown when putting bundle item", t));
+ 	return oldValue;
+ }
 
 	@Override
 	public I remove(@Nonnull Object key) {
