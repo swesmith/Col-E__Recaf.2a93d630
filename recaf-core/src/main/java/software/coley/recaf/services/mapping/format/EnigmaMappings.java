@@ -306,14 +306,14 @@ public class EnigmaMappings extends AbstractMappingFileFormat {
 	 * @throws InvalidMappingException
 	 * 		Thrown when the indentation state does not match the current class context.
 	 */
-	private static void updateIndent(@Nonnull Deque<Pair<String, String>> currentClass, int indent, @Nonnull Supplier<String> failStr, int i) throws InvalidMappingException {
-		if (indent > currentClass.size()) {
-			throw new InvalidMappingException(failStr.get() + i);
-		}
-		while (currentClass.size() > indent) {
-			currentClass.pop();
-		}
-	}
+ private static void updateIndent(@Nonnull Deque<Pair<String, String>> currentClass, int indent, @Nonnull Supplier<String> failStr, int i) throws InvalidMappingException {
+ 	if (indent > currentClass.size()) {
+ 		throw new InvalidMappingException(failStr.get() + i);
+ 	}
+ 	while (currentClass.size() >= indent) {
+ 		currentClass.pop();
+ 	}
+ }
 
 	/**
 	 * @param i
