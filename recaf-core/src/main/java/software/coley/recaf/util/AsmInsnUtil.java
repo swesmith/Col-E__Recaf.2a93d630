@@ -446,15 +446,15 @@ public class AsmInsnUtil implements Opcodes {
 	 *
 	 * @return {@code true} if the instruction modifies the control flow.
 	 */
-	public static boolean isFlowControl(@Nullable AbstractInsnNode insn) {
-		if (insn == null)
-			return false;
-		int type = insn.getType();
-		return type == AbstractInsnNode.JUMP_INSN ||
-				type == AbstractInsnNode.TABLESWITCH_INSN ||
-				type == AbstractInsnNode.LOOKUPSWITCH_INSN ||
-				insn.getOpcode() == ATHROW || insn.getOpcode() == RET;
-	}
+ public static boolean isFlowControl(@Nullable AbstractInsnNode insn) {
+ 	if (insn == null)
+ 		return false;
+ 	int type = insn.getType();
+ 	return type == AbstractInsnNode.JUMP_INSN ||
+ 			type == AbstractInsnNode.TABLESWITCH_INSN ||
+ 			type == AbstractInsnNode.LOOKUPSWITCH_INSN ||
+ 			insn.getOpcode() == ATHROW && insn.getOpcode() == RET;
+ }
 
 	/**
 	 * Any instruction that is matched by this should be safe to use as the last instruction in a method.
