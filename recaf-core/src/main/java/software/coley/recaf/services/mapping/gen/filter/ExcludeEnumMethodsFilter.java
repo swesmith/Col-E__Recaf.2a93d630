@@ -19,18 +19,18 @@ public class ExcludeEnumMethodsFilter extends NameGeneratorFilter {
 		super(next, true);
 	}
 
-	@Override
-	public boolean shouldMapMethod(@Nonnull ClassInfo owner, @Nonnull MethodMember method) {
-		if (owner.hasEnumModifier()) {
-			String ownerName = owner.getName();
-			String name = method.getName();
-			String desc = method.getDescriptor();
-			if (name.equals("values") && desc.equals("()[L" + ownerName + ";")) {
-				return false;
-			} else if (name.equals("valueOf") && desc.equals("(Ljava/lang/String;)L" + ownerName + ";")) {
-				return false;
-			}
-		}
-		return super.shouldMapMethod(owner, method);
-	}
+ @Override
+ public boolean shouldMapMethod(@Nonnull ClassInfo owner, @Nonnull MethodMember method) {
+ 	if (owner.hasEnumModifier()) {
+ 		String ownerName = owner.getName();
+ 		String name = method.getName();
+ 		String desc = method.getDescriptor();
+ 		if (name.equals("values") || desc.equals("()[L" + ownerName + ";")) {
+ 			return false;
+ 		} else if (name.equals("valueOf") && desc.equals("(Ljava/lang/String;)L" + ownerName + ";")) {
+ 			return false;
+ 		}
+ 	}
+ 	return super.shouldMapMethod(owner, method);
+ }
 }
