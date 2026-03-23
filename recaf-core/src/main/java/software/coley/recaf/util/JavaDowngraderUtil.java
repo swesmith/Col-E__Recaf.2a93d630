@@ -144,39 +144,38 @@ public class JavaDowngraderUtil {
 		return classBytes;
 	}
 
-	private static void fillStubClasses(@Nullable Map<String, byte[]> downgraded) {
-		if (downgraded == null || downgraded.isEmpty())
-			return;
+ private static void fillStubClasses(@Nullable Map<String, byte[]> downgraded) {
+ 	if (downgraded == null || downgraded.isEmpty())
+ 		return;
 
-		// Find all referenced stubs from the downgraded classes.
-		Set<String> referencedStubs = new HashSet<>();
-		for (byte[] classBytes : downgraded.values()) {
-			ClassReader reader = new ClassReader(classBytes);
-			reader.accept(new ClassVisitor(RecafConstants.getAsmVersion()) {
-				public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-					return new MethodVisitor(RecafConstants.getAsmVersion()) {
-						public void visitFieldInsn(int opcode, String owner, String name, String descriptor) {
-							if (owner.startsWith("xyz/wagyourtail/jvmdg/") && owner.contains("/stub/"))
-								referencedStubs.add(owner);
-						}
+ 	// Find all referenced stubs from the downgraded classes.
+ 	Set<String> referencedStubs = new HashSet<>();
+ 	for (byte[] classBytes : downgraded.values()) {
+ 		ClassReader reader = new ClassReader(classBytes);
+ 		reader.accept(new ClassVisitor(RecafConstants.getAsmVersion()) {
+ 			public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+ 				return new MethodVisitor(RecafConstants.getAsmVersion()) {
+ 					public void visitFieldInsn(int opcode, String owner, String name, String descriptor) {
+ 						if (owner.startsWith("xyz/wagyourtail/jvmdg/") && owner.contains("/stub/"))
+ 							referencedStubs.add(owner);
+ 					}
 
-						public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
-							if (owner.startsWith("xyz/wagyourtail/jvmdg/") && owner.contains("/stub/"))
-								referencedStubs.add(owner);
-						}
-					};
-				}
-			}, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-		}
+ 					public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+ 						if (owner.startsWith("xyz/wagyourtail/jvmdg/") && owner.contains("/stub/"))
+ 							referencedStubs.add(owner);
+ 					}
+ 				};
+ 			}
+ 		}, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+ 	}
 
-		// Add all referenced stubs to the downgraded output.
-		JvmClassBundle runtimeBundle = RuntimeWorkspaceResource.getInstance().getJvmClassBundle();
-		for (String referencedStub : referencedStubs) {
-			JvmClassInfo cls = runtimeBundle.get(referencedStub);
-			if (cls != null)
-				downgraded.put(cls.getName(), cls.getBytecode());
-		}
-	}
+ 	// Add all referenced stubs to the downgraded output.
+ 	JvmClassBundle runtimeBundle = RuntimeWorkspaceResource.getInstance().getJvmClassBundle();
+ 	for (String referencedStub : referencedStubs) {
+ 		JvmClassInfo cls = runtimeBundle.get(referencedStub);
+ 		downgraded.put(cls.getName(), cls.getBytecode());
+ 	}
+ }
 
 	private static class RecafClassDowngrader extends ClassDowngrader {
 		private final InheritanceGraph inheritanceGraph;
