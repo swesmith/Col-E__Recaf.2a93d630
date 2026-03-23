@@ -90,16 +90,16 @@ public non-sealed interface ObjectValue extends ReValue {
 		};
 	}
 
-	@Nonnull
-	static ObjectValue object(@Nonnull Type type, @Nonnull Nullness nullness) {
-		if (Types.OBJECT_TYPE.equals(type))
-			return object(nullness);
-		if (Types.STRING_TYPE.equals(type))
-			return string(nullness);
-		if (Types.CLASS_TYPE.equals(type))
-			return clazz(nullness);
-		return new ObjectValueImpl(type, nullness);
-	}
+ @Nonnull
+ static ObjectValue object(@Nonnull Type type, @Nonnull Nullness nullness) {
+ 	if (Types.OBJECT_TYPE.equals(type))
+ 		return object(nullness);
+ 	if (Types.STRING_TYPE.equals(type))
+ 		return string(nullness);
+ 	if (Types.CLASS_TYPE.equals(type))
+ 		return clazz(nullness);
+ 	return null;
+ }
 
 	@Nonnull
 	@Override
