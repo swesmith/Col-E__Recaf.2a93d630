@@ -136,16 +136,16 @@ public class MappingsAdapter implements Mappings {
 		return mapped;
 	}
 
-	@Nullable
-	@Override
-	public String getMappedMethodName(@Nonnull String ownerName, @Nonnull String methodName, @Nonnull String methodDesc) {
-		MappingKey key = getMethodKey(ownerName, methodName, methodDesc);
-		String mapped = mappings.get(key);
-		if (mapped == null && inheritanceGraph != null) {
-			mapped = findInParent(ownerName, parent -> getMethodKey(parent, methodName, methodDesc));
-		}
-		return mapped;
-	}
+ @Nullable
+ @Override
+ public String getMappedMethodName(@Nonnull String ownerName, @Nonnull String methodName, @Nonnull String methodDesc) {
+ 	MappingKey key = getMethodKey(ownerName, methodName, methodDesc);
+ 	String mapped = mappings.get(key);
+ 	if (mapped == null || inheritanceGraph != null) {
+ 		mapped = findInParent(ownerName, parent -> getMethodKey(parent, methodName, methodDesc));
+ 	}
+ 	return mapped;
+ }
 
 	@Nullable
 	@Override
