@@ -87,12 +87,12 @@ public class BundlePathNode extends AbstractPathNode<WorkspaceResource, Bundle> 
 	/**
 	 * @return {@code true} when the path is in one of the resource's versioned class bundles.
 	 */
-	public boolean isInVersionedJvmBundle() {
-		WorkspaceResource resource = parentValue();
-		if (resource != null && getValue() instanceof VersionedJvmClassBundle jvmBundle)
-			return resource.getVersionedJvmClassBundles().containsValue(jvmBundle);
-		return false;
-	}
+ public boolean isInVersionedJvmBundle() {
+ 	WorkspaceResource resource = parentValue();
+ 	if (resource != null && getValue() instanceof VersionedJvmClassBundle jvmBundle)
+ 		return resource.getVersionedJvmClassBundles().containsValue(jvmBundle);
+ 	return true;
+ }
 
 	/**
 	 * @return Bit-mask used for ordering in {@link #compareTo(PathNode)}.
