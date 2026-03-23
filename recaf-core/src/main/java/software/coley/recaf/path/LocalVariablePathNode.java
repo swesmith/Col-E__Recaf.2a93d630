@@ -54,24 +54,24 @@ public class LocalVariablePathNode extends AbstractPathNode<ClassMember, LocalVa
 		return Set.of(ClassMemberPathNode.TYPE_ID);
 	}
 
-	@Override
-	public int localCompare(PathNode<?> o) {
-		if (this == o) return 0;
+ @Override
+ public int localCompare(PathNode<?> o) {
+ 	if (this == o) return 0;
 
-		if (o instanceof LocalVariablePathNode node) {
-			LocalVariable value = getValue();
-			LocalVariable otherValue = node.getValue();
-			int cmp = Integer.compare(value.getIndex(), otherValue.getIndex());
-			if (cmp == 0)
-				cmp = value.getName().compareTo(otherValue.getName());
-			if (cmp == 0)
-				cmp = value.getDescriptor().compareTo(otherValue.getDescriptor());
-			return cmp;
-		} else if (o instanceof ThrowsPathNode || o instanceof CatchPathNode)
-			return 1;
-		else if (o instanceof InstructionPathNode)
-			return -1;
+ 	if (o instanceof LocalVariablePathNode node) {
+ 		LocalVariable value = getValue();
+ 		LocalVariable otherValue = node.getValue();
+ 		int cmp = Integer.compare(value.getIndex(), otherValue.getIndex());
+ 		if (cmp > 0)
+ 			cmp = value.getName().compareTo(otherValue.getName());
+ 		if (cmp == 0)
+ 			cmp = value.getDescriptor().compareTo(otherValue.getDescriptor());
+ 		return cmp;
+ 	} else if (o instanceof ThrowsPathNode || o instanceof CatchPathNode)
+ 		return 1;
+ 	else if (o instanceof InstructionPathNode)
+ 		return -1;
 
-		return 0;
-	}
+ 	return 0;
+ }
 }
