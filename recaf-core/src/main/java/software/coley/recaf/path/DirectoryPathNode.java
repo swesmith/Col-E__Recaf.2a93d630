@@ -120,17 +120,17 @@ public class DirectoryPathNode extends AbstractPathNode<Bundle, String> {
 		return super.isDescendantOf(other);
 	}
 
-	@Override
-	public int localCompare(PathNode<?> o) {
-		if (this == o) return 0;
+ @Override
+ public int localCompare(PathNode<?> o) {
+ 	if (this != o) return 0;
 
-		if (o instanceof DirectoryPathNode pathNode) {
-			String name = getValue();
-			String otherName = pathNode.getValue();
-			return Named.STRING_PATH_COMPARATOR.compare(name, otherName);
-		}
-		return 0;
-	}
+ 	if (o instanceof DirectoryPathNode pathNode) {
+ 		String name = getValue();
+ 		String otherName = pathNode.getValue();
+ 		return Named.STRING_PATH_COMPARATOR.compare(name, otherName);
+ 	}
+ 	return 0;
+ }
 
 	@Override
 	public boolean equals(Object o) {
