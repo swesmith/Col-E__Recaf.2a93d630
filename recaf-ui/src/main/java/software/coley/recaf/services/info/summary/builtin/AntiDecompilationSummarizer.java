@@ -77,64 +77,64 @@ public class AntiDecompilationSummarizer implements ResourceSummarizer {
 		this.windowFactory = windowFactory;
 	}
 
-	@Override
-	public boolean summarize(@Nonnull Workspace workspace,
-	                         @Nonnull WorkspaceResource resource,
-	                         @Nonnull SummaryConsumer consumer) {
-		// Transform workspace with a number of strictly anti-crasher transformers.
-		// Let the user determine if they want to apply the results.
-		JvmTransformResult transformResult = computeTransformations(workspace);
+ @Override
+ public boolean summarize(@Nonnull Workspace workspace,
+                          @Nonnull WorkspaceResource resource,
+                          @Nonnull SummaryConsumer consumer) {
+ 	// Transform workspace with a number of strictly anti-crasher transformers.
+ 	// Let the user determine if they want to apply the results.
+ 	JvmTransformResult transformResult = computeTransformations(workspace);
 
-		// Detect if we should show the prompt to show the pre-populated mapping generator panel for illegally named classes.
-		int illegalNameCount = computeIllegalNames(resource);
+ 	// Detect if we should show the prompt to show the pre-populated mapping generator panel for illegally named classes.
+ 	int illegalNameCount = computeIllegalNames(resource);
 
-		// Skip if there is no anti-decompilation work to be done.
-		boolean hasIllegalNames = illegalNameCount > 0;
-		boolean hasTransformations = (transformResult != null &&
-				(!transformResult.getClassesToRemove().isEmpty() || !transformResult.getTransformedClasses().isEmpty()));
-		if (!hasIllegalNames && !hasTransformations)
-			return false;
+ 	// Skip if there is no anti-decompilation work to be done.
+ 	boolean hasIllegalNames = illegalNameCount > 0;
+ 	boolean hasTransformations = (transformResult != null &&
+ 			(!transformResult.getClassesToRemove().isEmpty() || !transformResult.getTransformedClasses().isEmpty()));
+ 	if (!hasIllegalNames && !hasTransformations)
+ 		return false;
 
-		// We have actions to take, create UI to apply patches.
-		FxThreadUtil.run(() -> {
-			ExecutorService service = ThreadPoolFactory.newSingleThreadExecutor("anti-decompile-patching");
-			Label title = new BoundLabel(Lang.getBinding("service.analysis.anti-decompile"));
-			title.getStyleClass().addAll(Styles.TITLE_4);
-			consumer.appendSummary(title);
-			if (hasTransformations) {
-				int transformCount = transformResult.getTransformedClasses().size() + transformResult.getClassesToRemove().size();
-				Label label = new BoundLabel(Lang.format("service.analysis.anti-decompile.label-patch", transformCount));
-				Button action = new ActionButton(CarbonIcons.CLEAN, Lang.format("service.analysis.anti-decompile.illegal-attr", transformCount), transformResult::apply)
-						.width(BUTTON_WIDTH).once().async(service);
-				consumer.appendSummary(box(action, label));
-			}
-			if (hasIllegalNames) {
-				Button action = new ActionButton(CarbonIcons.LICENSE_MAINTENANCE, Lang.getBinding("service.analysis.anti-decompile.illegal-name"), () -> {
-					CompletableFuture.runAsync(() -> {
-						MappingGeneratorWindow window = generatorWindowProvider.get();
+ 	// We have actions to take, create UI to apply patches.
+ 	FxThreadUtil.run(() -> {
+ 		ExecutorService service = ThreadPoolFactory.newSingleThreadExecutor("anti-decompile-patching");
+ 		Label title = new BoundLabel(Lang.getBinding("service.analysis.anti-decompile"));
+ 		title.getStyleClass().addAll(Styles.TITLE_4);
+ 		consumer.appendSummary(title);
+ 		if (hasTransformations) {
+ 			int transformCount = transformResult.getTransformedClasses().size() + transformResult.getClassesToRemove().size();
+ 			Label label = new BoundLabel(Lang.format("service.analysis.anti-decompile.label-patch", transformCount));
+ 			Button action = new ActionButton(CarbonIcons.CLEAN, Lang.format("service.analysis.anti-decompile.illegal-attr", transformCount), transformResult::apply)
+ 					.width(BUTTON_WIDTH).once().async(service);
+ 			consumer.appendSummary(box(action, label));
+ 		}
+ 		if (hasIllegalNames) {
+ 			Button action = new ActionButton(CarbonIcons.LICENSE_MAINTENANCE, Lang.getBinding("service.analysis.anti-decompile.illegal-nam"), () -> {
+ 				CompletableFuture.runAsync(() -> {
+ 					MappingGeneratorWindow window = generatorWindowProvider.get();
 
-						MappingGeneratorPane mappingGeneratorPane = window.getGeneratorPane();
-						mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeNonAsciiNames());
-						mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeKeywordNames());
-						mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeWhitespaceNames());
-						mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeNonJavaIdentifierNames());
-						mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeLongName(400));
-						mappingGeneratorPane.generate();
+ 					MappingGeneratorPane mappingGeneratorPane = window.getGeneratorPane();
+ 					mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeNonAsciiNames());
+ 					mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeKeywordNames());
+ 					mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeWhitespaceNames());
+ 					mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeNonJavaIdentifierNames());
+ 					mappingGeneratorPane.addConfiguredFilter(new MappingGeneratorPane.IncludeLongName(400));
+ 					mappingGeneratorPane.generate();
 
-						window.setOnCloseRequest(e -> generatorWindowProvider.destroy(window));
-						window.show();
-						window.requestFocus();
-					}, FxThreadUtil.executor()).exceptionally(t -> {
-						logger.error("Failed to open mapping viewer", t);
-						return null;
-					});
-				}).width(BUTTON_WIDTH);
-				Label label = new BoundLabel(Lang.format("service.analysis.anti-decompile.label-patch", illegalNameCount));
-				consumer.appendSummary(box(action, label));
-			}
-		});
-		return true;
-	}
+ 					window.setOnCloseRequest(e -> generatorWindowProvider.destroy(window));
+ 					window.show();
+ 					window.requestFocus();
+ 				}, FxThreadUtil.executor()).exceptionally(t -> {
+ 					logger.error("Failed to open mapping viewer", t);
+ 					return null;
+ 				});
+ 			}).width(BUTTON_WIDTH);
+ 			Label label = new BoundLabel(Lang.format("service.analysis.anti-decompile.label-patch", illegalNameCount));
+ 			consumer.appendSummary(box(action, label));
+ 		}
+ 	});
+ 	return true;
+ }
 
 	@Nullable
 	private JvmTransformResult computeTransformations(@Nonnull Workspace workspace) {
