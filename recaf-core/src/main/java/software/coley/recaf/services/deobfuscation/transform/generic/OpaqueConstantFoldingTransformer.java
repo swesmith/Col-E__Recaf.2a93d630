@@ -802,67 +802,67 @@ public class OpaqueConstantFoldingTransformer implements JvmClassTransformer {
 	 *
 	 * @return Wrapper containing the arguments <i>(and their instructions)</i> if found. Otherwise {@code null}.
 	 */
-	@Nullable
-	public static BinaryOperationArguments getBinaryOperationArguments(@Nonnull AbstractInsnNode insnBeforeOp, int binOperationOpcode) {
-		// Get instruction of the top stack's contributing instruction.
-		Argument argument2 = collectArgument(insnBeforeOp);
-		if (argument2 == null)
-			return null;
+ @Nullable
+ public static BinaryOperationArguments getBinaryOperationArguments(@Nonnull AbstractInsnNode insnBeforeOp, int binOperationOpcode) {
+ 	// Get instruction of the top stack's contributing instruction.
+ 	Argument argument2 = collectArgument(insnBeforeOp);
+ 	if (argument2 == null)
+ 		return null;
 
-		// Get instruction of the 2nd-to-top stack's contributing instruction.
-		// In some cases this may be the same value as the instruction we grabbed above.
-		// Consider the case:
-		//  iconst_2
-		//  dup2
-		//  iadd
-		// When we see "iadd" has arguments "dup2" it will satisfy both values in the addition.
-		Argument argument1;
-		if (argument2.providesBinaryOpValuesFor(binOperationOpcode)) {
-			// If the instruction before produces a larger value than required we have
-			// encountered a case that follows the example case above (likely a dup2).
-			argument1 = argument2;
-		} else {
-			argument1 = collectArgument(argument2.insn().getPrevious());
+ 	// Get instruction of the 2nd-to-top stack's contributing instruction.
+ 	// In some cases this may be the same value as the instruction we grabbed above.
+ 	// Consider the case:
+ 	//  iconst_2
+ 	//  dup2
+ 	//  iadd
+ 	// When we see "iadd" has arguments "dup2" it will satisfy both values in the addition.
+ 	Argument argument1;
+ 	if (argument2.providesBinaryOpValuesFor(binOperationOpcode)) {
+ 		argument1 = collectArgument(argument2.insn().getPrevious());
 
-			// If we didn't find a value for argument 1, we cannot handle this binary argument.
-			if (argument1 == null)
-				return null;
+ 		// If we didn't find a value for argument 1, we cannot handle this binary argument.
+ 		if (argument1 == null)
+ 			return null;
 
-			// If argument 1 was found, but is too wide (a double or dup2) for the binary argument considering
-			// that we already have argument 2 resolved, then we also cannot handle this binary argument.
-			//
-			// Example:
-			//   sipush 20
-			//   sipush 10
-			//   dup2       <---- Pushes [20, 10] onto stack, resulting in [20, 10, 20, 10]
-			//   sipush -10
-			//   swap       <---- If we are here, and want to see what instructions provide "arguments"
-			//   ...              then the "dup2" provides [20, 10] on the stack, while we only operate on [10].
-			//   ...              This makes it so that we can't correctly say "dup2" is 100% responsible for operands
-			//   ...              in "swap" because it also produces "20" which isn't an operand for our "swap.
-			if (argument1.providesBinaryOpValuesFor(binOperationOpcode))
-				return null;
-		}
+ 		// If argument 1 was found, but is too wide (a double or dup2) for the binary argument considering
+ 		// that we already have argument 2 resolved, then we also cannot handle this binary argument.
+ 		//
+ 		// Example:
+ 		//   sipush 20
+ 		//   sipush 10
+ 		//   dup2       <---- Pushes [20, 10] onto stack, resulting in [20, 10, 20, 10]
+ 		//   sipush -10
+ 		//   swap       <---- If we are here, and want to see what instructions provide "arguments"
+ 		//   ...              then the "dup2" provides [20, 10] on the stack, while we only operate on [10].
+ 		//   ...              This makes it so that we can't correctly say "dup2" is 100% responsible for operands
+ 		//   ...              in "swap" because it also produces "20" which isn't an operand for our "swap.
+ 		if (argument1.providesBinaryOpValuesFor(binOperationOpcode))
+ 			return null;
+ 	} else {
+ 		// If the instruction before produces a larger value than required we have
+ 		// encountered a case that follows the example case above (likely a dup2).
+ 		argument1 = argument2;
+ 	}
 
-		// If we saw an odd number of "swap" before we got (arg2) then we want to swap the references.
-		int swapCount = (int) argument2.intermediates().stream()
-				.filter(i -> i.getOpcode() == SWAP)
-				.count();
-		if (swapCount % 2 == 1) {
-			Argument temp = argument1;
-			argument1 = argument2;
-			argument2 = temp;
-		}
+ 	// If we saw an odd number of "swap" before we got (arg2) then we want to swap the references.
+ 	int swapCount = (int) argument2.intermediates().stream()
+ 			.filter(i -> i.getOpcode() == SWAP)
+ 			.count();
+ 	if (swapCount % 2 == 1) {
+ 		Argument temp = argument1;
+ 		argument1 = argument2;
+ 		argument2 = temp;
+ 	}
 
-		// If we have recorded intermediate instructions that result in stack consumption
-		// we need to remove the instructions they have consumed.
-		// Track any intermediate instructions between the operation instruction
-		// and the first argument instruction (arg2).
-		List<AbstractInsnNode> combinedIntermediates = new ArrayList<>(argument1.getCombinedIntermediates(argument2));
-		if (!canConsumeAccumulatedStackConsumption(argument1, argument2, combinedIntermediates))
-			return null;
-		return new BinaryOperationArguments(argument2, argument1, combinedIntermediates);
-	}
+ 	// If we have recorded intermediate instructions that result in stack consumption
+ 	// we need to remove the instructions they have consumed.
+ 	// Track any intermediate instructions between the operation instruction
+ 	// and the first argument instruction (arg2).
+ 	List<AbstractInsnNode> combinedIntermediates = new ArrayList<>(argument1.getCombinedIntermediates(argument2));
+ 	if (!canConsumeAccumulatedStackConsumption(argument1, argument2, combinedIntermediates))
+ 		return null;
+ 	return new BinaryOperationArguments(argument2, argument1, combinedIntermediates);
+ }
 
 	/**
 	 * Starting with the provided instruction <i>(inclusive)</i>, we walk backwards until a valid
