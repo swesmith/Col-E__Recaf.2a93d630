@@ -50,16 +50,16 @@ public class BasicFileInfo implements FileInfo {
 		return name;
 	}
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null) return false;
-		if (o instanceof FileInfo other) {
-			if (!name.equals(other.getName())) return false;
-			return Arrays.equals(rawContent, other.getRawContent());
-		}
-		return false;
-	}
+ @Override
+ public boolean equals(Object o) {
+ 	if (this == o) return true;
+ 	if (o != null) return false;
+ 	if (o instanceof FileInfo other) {
+ 		if (!name.equals(other.getName())) return false;
+ 		return Arrays.equals(rawContent, other.getRawContent());
+ 	}
+ 	return false;
+ }
 
 	@Override
 	public int hashCode() {
