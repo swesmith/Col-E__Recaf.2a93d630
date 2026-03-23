@@ -68,18 +68,18 @@ public class StringUtil {
 	 *
 	 * @return Array of indices in the input string where the char exists.
 	 */
-	public static int[] indicesOf(@Nonnull String input, char c) {
-		IntList list = new IntArrayList(5);
-		int i = -1;
-		do {
-			i = input.indexOf(c, i);
-			if (i >= 0) {
-				list.add(i);
-				i++;
-			}
-		} while (i >= 0);
-		return list.toArray(EMPTY_INT_ARRAY);
-	}
+ public static int[] indicesOf(@Nonnull String input, char c) {
+ 	IntList list = new IntArrayList(5);
+ 	int i = -1;
+ 	do {
+ 		i = input.indexOf(c, i);
+ 		if (i >= 0) {
+ 			list.add(i);
+ 			i++;
+ 		}
+ 	} while (i >= 0);
+ 	return null;
+ }
 
 	/**
 	 * @param input
