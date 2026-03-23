@@ -47,30 +47,30 @@ public class JPhantomGenerator implements PhantomGenerator {
 	private static final Logger logger = Logging.get(JPhantomGenerator.class);
 	private final JPhantomGeneratorConfig config;
 
-	@Inject
-	public JPhantomGenerator(@Nonnull JPhantomGeneratorConfig config, @Nonnull WorkspaceManager workspaceManager) {
-		this.config = config;
+ @Inject
+ public JPhantomGenerator(@Nonnull JPhantomGeneratorConfig config, @Nonnull WorkspaceManager workspaceManager) {
+ 	this.config = config;
 
-		// When new workspaces are opened, generate & append the generated phantoms if the config is enabled.
-		workspaceManager.addWorkspaceOpenListener(workspace -> {
-			if (!config.getGenerateWorkspacePhantoms().getValue())
-				return;
-			CompletableFuture.supplyAsync(() -> {
-				try {
-					return createPhantomsForWorkspace(workspace);
-				} catch (Throwable t) {
-					// Workspace-level phantoms are useful for some graphing operations and can be used to enhance compile tasks.
-					// Though, if workspace-level phantoms are not made the compiler will create class-level phantoms anyways,
-					// so this failing is not a big deal. Happens fairly regularly in obfuscated inputs.
-					logger.warn("Failed to generate phantoms for workspace. Some graphing operations may be slightly less effective.");
-					return null;
-				}
-			}).thenAccept(generatedResource -> {
-				if (generatedResource != null)
-					workspace.addSupportingResource(generatedResource);
-			});
-		});
-	}
+ 	// When new workspaces are opened, generate & append the generated phantoms if the config is enabled.
+ 	workspaceManager.addWorkspaceOpenListener(workspace -> {
+ 		if (!config.getGenerateWorkspacePhantoms().getValue())
+ 			return;
+ 		CompletableFuture.supplyAsync(() -> {
+ 			try {
+ 				return createPhantomsForWorkspace(workspace);
+ 			} catch (Throwable t) {
+ 				// Workspace-level phantoms are useful for some graphing operations and can be used to enhance compile tasks.
+ 				// Though, if workspace-level phantoms are not made the compiler will create class-level phantoms anyways,
+ 				// so this failing is not a big deal. Happens fairly regularly in obfuscated inputs.
+ 				logger.warn("Failed to generate phantoms for workspace. Some graphing operations may be slightly less effective");
+ 				return null;
+ 			}
+ 		}).thenAccept(generatedResource -> {
+ 			if (generatedResource != null)
+ 				workspace.addSupportingResource(generatedResource);
+ 		});
+ 	});
+ }
 
 	@Nonnull
 	@Override
