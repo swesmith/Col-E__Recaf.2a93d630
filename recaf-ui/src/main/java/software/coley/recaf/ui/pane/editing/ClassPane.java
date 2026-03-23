@@ -41,25 +41,24 @@ public abstract class ClassPane extends AbstractContentPane<ClassPathNode> imple
 			}
 	}
 
-	@Override
-	public void onUpdatePath(@Nonnull PathNode<?> path) {
-		// Update if class has changed.
-		if (path instanceof ClassPathNode classPath) {
-			this.path = classPath;
-			Unchecked.checkedForEach(pathUpdateListeners, listener -> listener.accept(classPath),
-					(listener, t) -> logger.error("Exception thrown when handling class-pane path update callback", t));
+ @Override
+ public void onUpdatePath(@Nonnull PathNode<?> path) {
+ 	// Update if class has changed.
+ 	if (path instanceof ClassPathNode classPath) {
+ 				Unchecked.checkedForEach(pathUpdateListeners, listener -> listener.accept(classPath),
+ 				(listener, t) -> logger.error("Exception thrown when handling class-pane path update callback", t));
 
-			// Initialize UI if it has not been done yet.
-			if (!hasDisplay())
-				generateDisplay();
+ 		// Initialize UI if it has not been done yet.
+ 		if (!hasDisplay())
+ 			generateDisplay();
 
-			// Notify children of change.
-			getNavigableChildren().forEach(child -> {
-				if (child instanceof UpdatableNavigable updatable)
-					updatable.onUpdatePath(path);
-			});
-		}
-	}
+ 		// Notify children of change.
+ 		getNavigableChildren().forEach(child -> {
+ 			if (child instanceof UpdatableNavigable updatable)
+ 				updatable.onUpdatePath(path);
+ 		});
+ 	}
+ }
 
 	@Nonnull
 	@Override
