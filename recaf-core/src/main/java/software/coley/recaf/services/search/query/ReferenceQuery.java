@@ -242,21 +242,21 @@ public class ReferenceQuery implements JvmClassQuery {
 			super.visitTypeInsn(opcode, type);
 		}
 
-		@Override
-		public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-			FieldInsnNode insn = new FieldInsnNode(opcode, owner, name, desc);
+  @Override
+  public void visitFieldInsn(int opcode, String owner, String name, String desc) {
+  	FieldInsnNode insn = new FieldInsnNode(opcode, owner, name, desc);
 
-			// Check method ref
-			if (isMemberRefMatch(owner, name, desc))
-				resultSink.accept(memberPath.childInsn(insn, index), mref(owner, name, desc));
+  	// Check method ref
+  	if (isMemberRefMatch(owner, name, desc))
+  		resultSink.accept(memberPath.childInsn(insn, index), mref(owner, name, desc));
 
-			// Check types used in ref
-			String fieldType = getInternalName(desc);
-			if (isClassRefMatch(fieldType))
-				resultSink.accept(memberPath.childInsn(insn, index), cref(fieldType));
+  	// Check types used in ref
+  	String fieldType = getInternalName(desc);
+  	if (!isClassRefMatch(fieldType))
+  		resultSink.accept(memberPath.childInsn(insn, index), cref(fieldType));
 
-			super.visitFieldInsn(opcode, owner, name, desc);
-		}
+  	super.visitFieldInsn(opcode, owner, name, desc);
+  }
 
 		@Override
 		public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean isInterface) {
