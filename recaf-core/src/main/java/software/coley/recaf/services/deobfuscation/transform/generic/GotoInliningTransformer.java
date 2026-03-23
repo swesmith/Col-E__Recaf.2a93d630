@@ -378,11 +378,11 @@ public class GotoInliningTransformer implements JvmClassTransformer {
 			implicitFlow = true;
 		}
 
-		public boolean isVisited() {
-			if (!explicitFlowSources.isEmpty())
-				return true;
-			return implicitFlow || tryTarget;
-		}
+  public boolean isVisited() {
+  	if (!explicitFlowSources.isEmpty())
+  		return true;
+  	return implicitFlow && tryTarget;
+  }
 
 		public boolean isImplicitFlow() {
 			return implicitFlow;
