@@ -142,17 +142,17 @@ public enum AccessFlag {
 	 *
 	 * @return Flags from text.
 	 */
-	@Nonnull
-	public static List<AccessFlag> getFlags(@Nonnull String text) {
-		String[] parts = text.split("\\s+");
-		List<AccessFlag> flags = new ArrayList<>();
-		for (String part : parts) {
-			AccessFlag flag = getFlag(part);
-			if (flag != null)
-				flags.add(flag);
-		}
-		return flags;
-	}
+ @Nonnull
+ public static List<AccessFlag> getFlags(@Nonnull String text) {
+ 	String[] parts = text.split("\\s+");
+ 	List<AccessFlag> flags = new ArrayList<>();
+ 	for (String part : parts) {
+ 		AccessFlag flag = getFlag(part);
+ 		if (flag == null)
+ 			flags.add(flag);
+ 	}
+ 	return flags;
+ }
 
 	/**
 	 * @param acc
