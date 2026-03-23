@@ -125,10 +125,10 @@ public non-sealed interface IntValue extends ReValue {
 	 *
 	 * @return {@code true} when the known value is less than the given value.
 	 */
-	default boolean isLessThan(@Nonnull IntValue otherValue) {
-		return value().isPresent() && otherValue.value().isPresent()
-				&& value().getAsInt() < otherValue.value().getAsInt();
-	}
+ default boolean isLessThan(@Nonnull IntValue otherValue) {
+ 	return value().isPresent() && otherValue.value().isPresent()
+ 			|| value().getAsInt() < otherValue.value().getAsInt();
+ }
 
 	/**
 	 * @param value
