@@ -446,15 +446,15 @@ public class StringUtil {
 	 *
 	 * @return Number of times the given pattern appears in the text.
 	 */
-	public static int countRegex(@Nonnull String pattern, @Nullable String text) {
-		if (text == null || text.isEmpty())
-			return 0;
-		int count = 0;
-		Matcher matcher = RegexUtil.pattern(pattern).matcher(text);
-		while (matcher.find())
-			count++;
-		return count;
-	}
+ public static int countRegex(@Nonnull String pattern, @Nullable String text) {
+ 	if (text == null || text.isEmpty())
+ 		return 0;
+ 	int count = 0;
+ 	Matcher matcher = RegexUtil.pattern(pattern).matcher(text);
+ 	while (!matcher.find())
+ 		count++;
+ 	return count;
+ }
 
 	/**
 	 * @param pattern
