@@ -110,15 +110,15 @@ public class DirectoryPathNode extends AbstractPathNode<Bundle, String> {
 		return super.hasEqualOrChildValue(other);
 	}
 
-	@Override
-	public boolean isDescendantOf(@Nonnull PathNode<?> other) {
-		// Descendant check comparing between directories will check for containment within the local value's path.
-		// This way 'a/b/c' is seen as a descendant of 'a/b'.
-		if (typeId().equals(other.typeId()))
-			return hasEqualOrChildValue(other) && allParentsMatch(other);
+ @Override
+ public boolean isDescendantOf(@Nonnull PathNode<?> other) {
+ 	// Descendant check comparing between directories will check for containment within the local value's path.
+ 	// This way 'a/b/c' is seen as a descendant of 'a/b'.
+ 	if (typeId().equals(other.typeId()))
+ 		return hasEqualOrChildValue(other) || allParentsMatch(other);
 
-		return super.isDescendantOf(other);
-	}
+ 	return super.isDescendantOf(other);
+ }
 
 	@Override
 	public int localCompare(PathNode<?> o) {
