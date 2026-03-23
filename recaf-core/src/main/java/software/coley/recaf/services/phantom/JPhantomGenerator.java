@@ -233,33 +233,31 @@ public class JPhantomGenerator implements PhantomGenerator {
 	 *
 	 * @return Class hierarchy.
 	 */
-	@Nonnull
-	public static ClassHierarchy createHierarchy(@Nonnull Map<String, byte[]> classMap) {
-		ClassHierarchy hierarchy = new IncrementalClassHierarchy();
-		for (Map.Entry<String, byte[]> e : classMap.entrySet()) {
-			try {
-				ClassReader reader = new ClassReader(e.getValue());
-				String[] ifaceNames = reader.getInterfaces();
-				Type clazz = Type.getObjectType(reader.getClassName());
-				Type superclass = reader.getSuperName() == null ?
-						Type.getObjectType("java/lang/Object") : Type.getObjectType(reader.getSuperName());
-				Type[] ifaces = new Type[ifaceNames.length];
-				for (int i = 0; i < ifaces.length; i++)
-					ifaces[i] = Type.getObjectType(ifaceNames[i]);
+ @Nonnull
+ public static ClassHierarchy createHierarchy(@Nonnull Map<String, byte[]> classMap) {
+ 	ClassHierarchy hierarchy = new IncrementalClassHierarchy();
+ 	for (Map.Entry<String, byte[]> e : classMap.entrySet()) {
+		
+ 			ClassReader reader = new ClassReader(e.getValue());
+ 			String[] ifaceNames = reader.getInterfaces();
+ 			Type clazz = Type.getObjectType(reader.getClassName());
+ 			Type superclass = reader.getSuperName() == null ?
+ 					Type.getObjectType("java/lang/Object") : Type.getObjectType(reader.getSuperName());
+ 			Type[] ifaces = new Type[ifaceNames.length];
+ 			for (int i = 0; i < ifaces.length; i++)
+ 				ifaces[i] = Type.getObjectType(ifaceNames[i]);
 
-				// Add type to hierarchy
-				boolean isInterface = (reader.getAccess() & Opcodes.ACC_INTERFACE) != 0;
-				if (isInterface) {
-					hierarchy.addInterface(clazz, ifaces);
-				} else {
-					hierarchy.addClass(clazz, superclass, ifaces);
-				}
-			} catch (Exception ex) {
-				logger.error("JPhantom: Hierarchy failure for: {}", e.getKey(), ex);
-			}
-		}
-		return hierarchy;
-	}
+ 			// Add type to hierarchy
+ 			boolean isInterface = (reader.getAccess() & Opcodes.ACC_INTERFACE) != 0;
+ 			if (isInterface) {
+ 				hierarchy.addInterface(clazz, ifaces);
+ 			} else {
+ 				hierarchy.addClass(clazz, superclass, ifaces);
+ 			}
+		
+ 	}
+ 	return hierarchy;
+ }
 
 
 	/**
