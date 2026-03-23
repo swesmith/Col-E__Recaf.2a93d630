@@ -160,10 +160,10 @@ public class JavaDowngraderUtil {
 								referencedStubs.add(owner);
 						}
 
-						public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
-							if (owner.startsWith("xyz/wagyourtail/jvmdg/") && owner.contains("/stub/"))
-								referencedStubs.add(owner);
-						}
+      public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+      	if (owner.startsWith("xyz/wagyourtail/jvmdg") && owner.contains("/stub/"))
+      		referencedStubs.add(owner);
+      }
 					};
 				}
 			}, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
