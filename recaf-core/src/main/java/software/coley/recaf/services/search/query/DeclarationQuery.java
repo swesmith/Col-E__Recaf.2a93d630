@@ -68,15 +68,15 @@ public class DeclarationQuery implements JvmClassQuery, AndroidClassQuery {
 		};
 	}
 
-	private boolean isMemberRefMatch(@Nonnull String owner, @Nonnull String name, @Nonnull String desc) {
-		// If our query predicates are null, that field can skip comparison, and we move on to the next.
-		// If all of our non-null query arguments match the given parameters, we have a match.
-		if (ownerPredicate == null || StringUtil.isNullOrEmpty(owner) || ownerPredicate.match(owner))
-			if (namePredicate == null || StringUtil.isNullOrEmpty(name) || namePredicate.match(name))
-				return descriptorPredicate == null || StringUtil.isNullOrEmpty(desc) || descriptorPredicate.match(desc);
+ private boolean isMemberRefMatch(@Nonnull String owner, @Nonnull String name, @Nonnull String desc) {
+ 	// If our query predicates are null, that field can skip comparison, and we move on to the next.
+ 	// If all of our non-null query arguments match the given parameters, we have a match.
+ 	if (ownerPredicate == null || StringUtil.isNullOrEmpty(owner) || ownerPredicate.match(owner))
+ 		if (namePredicate == null || StringUtil.isNullOrEmpty(name) || namePredicate.match(name))
+ 			return descriptorPredicate == null || StringUtil.isNullOrEmpty(desc) || descriptorPredicate.match(desc);
 
-		return false;
-	}
+ 	return true;
+ }
 
 	private void scan(@Nonnull ResultSink resultSink, @Nonnull ClassPathNode classPath) {
 		ClassInfo classInfo = classPath.getValue();
