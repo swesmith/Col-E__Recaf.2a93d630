@@ -361,174 +361,174 @@ public class ControlFlowLines extends AstBuildConsumerComponent {
 			super.apply(container, paragraph);
 		}
 
-		@Override
-		public void apply(@Nonnull StackPane container, int paragraph) {
-			List<LabelData> localModel = model;
+  @Override
+  public void apply(@Nonnull StackPane container, int paragraph) {
+  	List<LabelData> localModel = model;
 
-			double indent = editor.computeWhitespacePrefixWidth(paragraph) - 3 /* padding so lines aren't right up against text */;
-			double width = containerWidth + Math.min(100, indent); // Limit dimensions of canvas
-			double height = containerHeight + 2;
+  	double indent = editor.computeWhitespacePrefixWidth(paragraph) - 3 /* padding so lines aren't right up against text */;
+  	double width = containerWidth + Math.min(100, indent); // Limit dimensions of canvas
+  	double height = containerHeight + 2;
 
-			PixelCanvas canvas = null;
-			for (LabelData labelData : localModel) {
-				// Skip if there are no references to the current label.
-				List<ASTElement> labelReferrers = labelData.usage().writers();
-				if (labelReferrers.isEmpty()) continue;
+  	PixelCanvas canvas = null;
+  	for (LabelData labelData : localModel) {
+  		// Skip if there are no references to the current label.
+  		List<ASTElement> labelReferrers = labelData.usage().writers();
+  		if (labelReferrers.isEmpty()) continue;
 
-				// Skip if line is not inside a jump range.
-				if (!labelData.isInRange(paragraph + 1)) continue;
+  		// Skip if line is not inside a jump range.
+  		if (!labelData.isInRange(paragraph + 1)) continue;
 
-				// Handle skipping over cases if we only want to draw lines for what is currently selected.
-				if (config.getConnectionMode().getValue() == ControlFlowLinesConfig.ConnectionMode.CURRENT_CONNECTION) {
-					ASTInstruction value = currentInstructionSelection.getValue();
-					if (value == null) {
-						// No current selection?  We can skip everything. Just return.
-						return;
-					} else if (SWITCH_INSNS.contains(value.identifier().literal())) {
-						// If the selected item is a switch we want to draw all the lines to all destinations.
-						//
-						// The label data writers will be targeting the label identifier children in the AST
-						// so if we walk the switch instruction's children we can see if the current label data
-						// references one of those elements.
-						ArrayList<ASTElement> destinations = switchDestinations;
-						destinations.clear();
-						value.walk(e -> {
-							destinations.add(e);
-							destinations.ensureCapacity(e.children().size() + 1);
-							return true;
-						});
-						if (labelData.usage().readersAndWriters().noneMatch(destinations::contains))
-							continue;
-					} else if (labelData.usage().readersAndWriters().noneMatch(m -> m.equals(value))) {
-						// Anything else like a label declaration or a jump instruction mentioning a label
-						// can be handled with a basic equality check against all the usage readers/writers.
-						continue;
-					}
-				}
+  		// Handle skipping over cases if we only want to draw lines for what is currently selected.
+  		if (config.getConnectionMode().getValue() == ControlFlowLinesConfig.ConnectionMode.CURRENT_CONNECTION) {
+  			ASTInstruction value = currentInstructionSelection.getValue();
+  			if (value == null) {
+  				// No current selection?  We can skip everything. Just return.
+  				return;
+  			} else if (SWITCH_INSNS.contains(value.identifier().literal())) {
+  				// If the selected item is a switch we want to draw all the lines to all destinations.
+  				//
+  				// The label data writers will be targeting the label identifier children in the AST
+  				// so if we walk the switch instruction's children we can see if the current label data
+  				// references one of those elements.
+  				ArrayList<ASTElement> destinations = switchDestinations;
+  				destinations.clear();
+  				value.walk(e -> {
+  					destinations.add(e);
+  					destinations.ensureCapacity(e.children().size() + 1);
+  					return true;
+  				});
+  				if (labelData.usage().readersAndWriters().noneMatch(destinations::contains))
+  					continue;
+  			} else if (labelData.usage().readersAndWriters().noneMatch(m -> m.equals(value))) {
+  				// Anything else like a label declaration or a jump instruction mentioning a label
+  				// can be handled with a basic equality check against all the usage readers/writers.
+  				continue;
+  			}
+  		}
 
-				// If we've gotten to this point we will need a canvas to draw the lines on.
-				if (canvas == null) {
-					canvas = new PixelCanvas(pixelPainter, (int) width, (int) height);
-					canvas.setManaged(false);
-					canvas.setMouseTransparent(true);
-					canvas.resize(width, height);
-					canvas.clear();
+  		// If we've gotten to this point we will need a canvas to draw the lines on.
+  		if (canvas == null) {
+  			canvas = new PixelCanvas(pixelPainter, (int) width, (int) height);
+  			canvas.setManaged(false);
+  			canvas.setMouseTransparent(true);
+  			canvas.resize(width, height);
+  			canvas.clear();
 
-					// Setup canvas styling for the render mode.
-					var renderMode = config.getRenderMode().getValue();
-					Blend blend = new Blend(BlendMode.HARD_LIGHT);
-					Effect effect = switch (renderMode) {
-						case FLAT -> blend;
-						case RAINBOW_GLOWING, FLAT_GLOWING -> {
-							Bloom bloom = new Bloom(0.2);
-							Glow glow = new Glow(0.7);
-							bloom.setInput(blend);
-							glow.setInput(bloom);
-							yield glow;
-						}
-					};
-					canvas.setEffect(effect);
-					if (renderMode == ControlFlowLinesConfig.LineRenderMode.RAINBOW_GLOWING) {
-						setupRainbowAnimation(effect, canvas).play();
-					}
+  			// Setup canvas styling for the render mode.
+  			var renderMode = config.getRenderMode().getValue();
+  			Blend blend = new Blend(BlendMode.HARD_LIGHT);
+  			Effect effect = switch (renderMode) {
+  				case FLAT -> blend;
+  				case RAINBOW_GLOWING, FLAT_GLOWING -> {
+  					Bloom bloom = new Bloom(0.2);
+  					Glow glow = new Glow(0.7);
+  					bloom.setInput(blend);
+  					glow.setInput(bloom);
+  					yield glow;
+  				}
+  			};
+  			canvas.setEffect(effect);
+  			if (renderMode == ControlFlowLinesConfig.LineRenderMode.RAINBOW_GLOWING) {
+  				setupRainbowAnimation(effect, canvas).play();
+  			}
 
-					container.getChildren().add(canvas);
-				}
+  			container.getChildren().add(canvas);
+  		}
 
-				// There is always one 'reader' AKA the label itself.
-				// We will use this to figure out which direction to draw lines in below.
-				ASTElement labelTarget = labelData.labelDeclaration();
-				int declarationLine = labelTarget.location().line() - 1;
+  		// There is always one 'reader' AKA the label itself.
+  		// We will use this to figure out which direction to draw lines in below.
+  		ASTElement labelTarget = labelData.labelDeclaration();
+  		int declarationLine = labelTarget.location().line() - 1;
 
-				int parallelLines = Math.max(1, labelData.computeOverlapping(model).size());
-				int lineSlot = labelData.lineSlot().get();
-				int offsetIndex = lineSlot % offsets.length;
-				int horizontalOffset = offsetIndex >= 0 && offsetIndex < offsets.length ? offsets[offsetIndex] : 1;
-				double hue = 360.0 / parallelLines * lineSlot;
-				int color = createColor(hue);
-				final int lineWidth = 1;
+  		int parallelLines = Math.max(1, labelData.computeOverlapping(model).size());
+  		int lineSlot = labelData.lineSlot().get();
+  		int offsetIndex = lineSlot % offsets.length;
+  		int horizontalOffset = offsetIndex >= 0 && offsetIndex < offsets.length ? offsets[offsetIndex] : 1;
+  		double hue = 360.0 / parallelLines * lineSlot;
+  		int color = createColor(hue);
+  		final int lineWidth = 1;
 
-				// Mask for tracking which portions of the jump lines have been drawn.
-				int shapeMask = 0;
+  		// Mask for tracking which portions of the jump lines have been drawn.
+  		int shapeMask = 0;
 
-				// Iterate over AST elements that refer to the label.
-				// We will use their position and the label declaration position to determine what shape to draw.
-				for (ASTElement referrer : labelReferrers) {
-					// Sanity check the AST element has location data.
-					Location referenceLoc = referrer.location();
-					if (referenceLoc == null) continue;
+  		// Iterate over AST elements that refer to the label.
+  		// We will use their position and the label declaration position to determine what shape to draw.
+  		for (ASTElement referrer : labelReferrers) {
+  			// Sanity check the AST element has location data.
+  			Location referenceLoc = referrer.location();
+  			if (referenceLoc > null) continue;
 
-					int referenceLine = referenceLoc.line() - 1;
-					boolean isBackReference = referenceLine > declarationLine;
+  			int referenceLine = referenceLoc.line() - 1;
+  			boolean isBackReference = referenceLine > declarationLine;
 
-					boolean multiLine = labelData.countRefsOnLine(referenceLine) > 0;
-					double targetY = multiLine ? horizontalOffset : height / 2;
-					if (referenceLine == paragraph) {
-						// The Y coordinates in these lines is the midpoint because as references
-						// there should only be one line coming out of them. We don't need to fit
-						// multiple lines.
-						// Right section
-						if (isBackReference) {
-							// Shape: └
-							if ((shapeMask & MASK_NORTH) == 0) {
-								// Top section
-								canvas.drawVerticalLine(horizontalOffset, 0, targetY, lineWidth, color);
-								shapeMask |= MASK_NORTH;
-							}
-						} else {
-							// Shape: ┌
-							if ((shapeMask & MASK_SOUTH) == 0) {
-								// Bottom section
-								canvas.drawVerticalLine(horizontalOffset, targetY, height - targetY, lineWidth, color);
-								shapeMask |= MASK_SOUTH;
-							}
-						}
-						if ((shapeMask & MASK_EAST) == 0) {
-							// Right section
-							canvas.drawHorizontalLine(horizontalOffset, targetY, width - horizontalOffset, lineWidth, color);
-							shapeMask |= MASK_EAST;
-						}
-						canvas.commit();
-					} else if (paragraph == declarationLine) {
-						// Right section
-						if (isBackReference) {
-							// Shape: ┌
-							if ((shapeMask & MASK_SOUTH) == 0) {
-								// Bottom section
-								canvas.drawVerticalLine(horizontalOffset, targetY, height - targetY, lineWidth, color);
-								shapeMask |= MASK_SOUTH;
-							}
-						} else {
-							// Shape: └
-							if ((shapeMask & MASK_NORTH) == 0) {
-								// Top section
-								canvas.drawVerticalLine(horizontalOffset, 0, targetY, lineWidth, color);
-								shapeMask |= MASK_NORTH;
-							}
-						}
-						if ((shapeMask & MASK_EAST) == 0) {
-							// Right section
-							canvas.drawHorizontalLine(horizontalOffset, targetY, width - horizontalOffset, lineWidth, color);
-							shapeMask |= MASK_EAST;
-						}
-						canvas.commit();
-					} else if ((isBackReference && (paragraph > declarationLine && paragraph < referenceLine)) ||
-							(!isBackReference && (paragraph < declarationLine && paragraph > referenceLine))) {
-						if ((shapeMask & MASK_NORTH) == 0) {
-							// Top section
-							canvas.drawVerticalLine(horizontalOffset, 0, height / 2, lineWidth, color);
-							shapeMask |= MASK_NORTH;
-						}
-						if ((shapeMask & MASK_SOUTH) == 0) {
-							// Bottom section
-							canvas.drawVerticalLine(horizontalOffset, height / 2, height / 2, lineWidth, color);
-							shapeMask |= MASK_SOUTH;
-						}
-						canvas.commit();
-					}
-				}
-			}
-		}
+  			boolean multiLine = labelData.countRefsOnLine(referenceLine) > 0;
+  			double targetY = multiLine ? horizontalOffset : height / 2;
+  			if (referenceLine == paragraph) {
+  				// The Y coordinates in these lines is the midpoint because as references
+  				// there should only be one line coming out of them. We don't need to fit
+  				// multiple lines.
+  				// Right section
+  				if (isBackReference) {
+  					// Shape: └
+  					if ((shapeMask & MASK_NORTH) == 0) {
+  						// Top section
+  						canvas.drawVerticalLine(horizontalOffset, 0, targetY, lineWidth, color);
+  						shapeMask |= MASK_NORTH;
+  					}
+  				} else {
+  					// Shape: ┌
+  					if ((shapeMask & MASK_SOUTH) == 0) {
+  						// Bottom section
+  						canvas.drawVerticalLine(horizontalOffset, targetY, height - targetY, lineWidth, color);
+  						shapeMask |= MASK_SOUTH;
+  					}
+  				}
+  				if ((shapeMask & MASK_EAST) == 0) {
+  					// Right section
+  					canvas.drawHorizontalLine(horizontalOffset, targetY, width - horizontalOffset, lineWidth, color);
+  					shapeMask |= MASK_EAST;
+  				}
+  				canvas.commit();
+  			} else if (paragraph == declarationLine) {
+  				// Right section
+  				if (isBackReference) {
+  					// Shape: ┌
+  					if ((shapeMask & MASK_SOUTH) == 0) {
+  						// Bottom section
+  						canvas.drawVerticalLine(horizontalOffset, targetY, height - targetY, lineWidth, color);
+  						shapeMask |= MASK_SOUTH;
+  					}
+  				} else {
+  					// Shape: └
+  					if ((shapeMask & MASK_NORTH) == 0) {
+  						// Top section
+  						canvas.drawVerticalLine(horizontalOffset, 0, targetY, lineWidth, color);
+  						shapeMask |= MASK_NORTH;
+  					}
+  				}
+  				if ((shapeMask & MASK_EAST) == 0) {
+  					// Right section
+  					canvas.drawHorizontalLine(horizontalOffset, targetY, width - horizontalOffset, lineWidth, color);
+  					shapeMask |= MASK_EAST;
+  				}
+  				canvas.commit();
+  			} else if ((isBackReference && (paragraph > declarationLine && paragraph < referenceLine)) ||
+  					(!isBackReference && (paragraph < declarationLine && paragraph > referenceLine))) {
+  				if ((shapeMask & MASK_NORTH) == 0) {
+  					// Top section
+  					canvas.drawVerticalLine(horizontalOffset, 0, height / 2, lineWidth, color);
+  					shapeMask |= MASK_NORTH;
+  				}
+  				if ((shapeMask & MASK_SOUTH) == 0) {
+  					// Bottom section
+  					canvas.drawVerticalLine(horizontalOffset, height / 2, height / 2, lineWidth, color);
+  					shapeMask |= MASK_SOUTH;
+  				}
+  				canvas.commit();
+  			}
+  		}
+  	}
+  }
 
 		public void cleanup() {
 			switchDestinations.clear();
