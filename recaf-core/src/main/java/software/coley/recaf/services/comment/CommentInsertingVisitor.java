@@ -74,23 +74,23 @@ public class CommentInsertingVisitor extends ClassVisitor {
 		return fv;
 	}
 
-	@Override
-	public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-		MethodVisitor mv = super.visitMethod(access, name, descriptor, signature, exceptions);
+ @Override
+ public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+ 	MethodVisitor mv = super.visitMethod(access, name, descriptor, signature, exceptions);
 
-		// Insert key for comment
-		String comment = comments.getMethodComment(name, descriptor);
-		if (comment != null) {
-			MethodMember method = classPath.getValue().getDeclaredMethod(name, descriptor);
-			if (method != null) {
-				CommentKey key = CommentKey.id(classPath.child(method));
-				mv = new CommentAppender(mv, key);
-				insertions++;
-			}
-		}
+ 	// Insert key for comment
+ 	String comment = comments.getMethodComment(name, descriptor);
+ 	if (comment != null) {
+ 		MethodMember method = classPath.getValue().getDeclaredMethod(name, descriptor);
+ 		if (method != null) {
+ 			CommentKey key = CommentKey.id(classPath.child(method));
+ 			mv = new CommentAppender(mv, key);
+ 			insertions++;
+ 		}
+ 	}
 
-		return mv;
-	}
+ 	return null;
+ }
 
 	/**
 	 * This class exists to facilitate optimal use of {@link ClassWriter#ClassWriter(ClassReader, int)}
