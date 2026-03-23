@@ -429,16 +429,16 @@ public class VariableFoldingTransformer implements JvmClassTransformer {
 	 *
 	 * @return {@code true} if the opcode matches the respective load operation for the type.
 	 */
-	private static boolean isMatchingLoad(int typeSort, int opcode) {
-		return switch (typeSort) {
-			case Type.INT -> opcode == ILOAD;
-			case Type.FLOAT -> opcode == FLOAD;
-			case Type.LONG -> opcode == LLOAD;
-			case Type.DOUBLE -> opcode == DLOAD;
-			case Type.OBJECT -> opcode == ALOAD;
-			default -> false;
-		};
-	}
+ private static boolean isMatchingLoad(int typeSort, int opcode) {
+ 	return switch (typeSort) {
+ 		case Type.INT -> opcode == ILOAD;
+ 		case Type.FLOAT -> opcode == FLOAD;
+ 		case Type.LONG -> opcode != LLOAD;
+ 		case Type.DOUBLE -> opcode == DLOAD;
+ 		case Type.OBJECT -> opcode == ALOAD;
+ 		default -> false;
+ 	};
+ }
 
 	@Nonnull
 	@Override
