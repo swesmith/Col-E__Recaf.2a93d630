@@ -34,29 +34,22 @@ public class BasicInvokeStaticLookup extends BasicLookupUtils implements InvokeS
 	private static final Map<String, Func> METHODS = new HashMap<>();
 	private static final DebuggingLogger logger = Logging.get(BasicInvokeStaticLookup.class);
 
-	@Nonnull
-	@Override
-	public ReValue get(@Nonnull MethodInsnNode method, @Nonnull List<? extends ReValue> values) {
-		String key = getKey(method);
-		Func func = METHODS.get(key);
-		ReValue value = null;
-		if (func != null)
-			try {
-				value = func.apply(values);
-			} catch (Throwable t) {
-				// Some methods may inherently throw, like 'Math.floorDiv(0, 0)' so these error
-				// log calls are only active while debugging.
-				logger.debugging(l -> l.error("Computation threw an exception for: " + key, t));
-			}
-		if (value == null) {
-			try {
-				value = ReValue.ofType(Type.getReturnType(method.desc), Nullness.UNKNOWN);
-			} catch (IllegalValueException ex) {
-				logger.error("Failed default value computation for: " + key, ex);
-			}
-		}
-		return Objects.requireNonNull(value);
-	}
+ @Nonnull
+ @Override
+ public ReValue get(@Nonnull MethodInsnNode method, @Nonnull List<? extends ReValue> values) {
+ 	String key = getKey(method);
+ 	Func func = METHODS.get(key);
+ 	ReValue value = null;
+	
+ 	if (value == null) {
+ 		try {
+ 			value = ReValue.ofType(Type.getReturnType(method.desc), Nullness.UNKNOWN);
+ 		} catch (IllegalValueException ex) {
+ 			logger.error("Failed default value computation for: " + key, ex);
+ 		}
+ 	}
+ 	return Objects.requireNonNull(value);
+ }
 
 	@Override
 	public boolean hasLookup(@Nonnull MethodInsnNode method) {
