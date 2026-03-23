@@ -423,34 +423,32 @@ public class QuickNavWindow extends AbstractIdentifiableStage {
 			private final Runnable select;
 			private int index;
 
-			private ResultCell(@Nullable T initial, @Nonnull Actions actions, @Nonnull Stage stage,
-			                   @Nonnull Consumer<ListCell<T>> renderCell) {
-				this.renderCell = renderCell;
+   private ResultCell(@Nullable T initial, @Nonnull Actions actions, @Nonnull Stage stage,
+                      @Nonnull Consumer<ListCell<T>> renderCell) {
+   	this.renderCell = renderCell;
 
-				select = () -> {
-					try {
-						T item = cell.getItem();
-						if (item != null) {
-							actions.gotoDeclaration(item);
-							stage.hide();
-						}
-					} catch (IncompletePathException ex) {
-						logger.error("Failed to open path", ex);
-					}
-				};
+   	select = () -> {
+		
+   			T item = cell.getItem();
+   			if (item != null) {
+   				actions.gotoDeclaration(item);
+   				stage.hide();
+   			}
+		
+   	};
 
-				updateItem(initial);
-				cell.getStyleClass().add("search-result-list-cell");
-				cell.setOnMouseEntered(e -> {
-					if (cell.getItem() != null)
-						cell.pseudoClassStateChanged(PSEUDO_HOVER, true);
-				});
-				cell.setOnMouseExited(e -> cell.pseudoClassStateChanged(PSEUDO_HOVER, false));
-				cell.setOnMousePressed(e -> {
-					if (e.isPrimaryButtonDown() && e.getClickCount() == 2)
-						select.run();
-				});
-			}
+   	updateItem(initial);
+   	cell.getStyleClass().add("search-result-list-cell");
+   	cell.setOnMouseEntered(e -> {
+   		if (cell.getItem() != null)
+   			cell.pseudoClassStateChanged(PSEUDO_HOVER, true);
+   	});
+   	cell.setOnMouseExited(e -> cell.pseudoClassStateChanged(PSEUDO_HOVER, false));
+   	cell.setOnMousePressed(e -> {
+   		if (e.isPrimaryButtonDown() && e.getClickCount() == 2)
+   			select.run();
+   	});
+   }
 
 			@Override
 			public void updateIndex(int index) {
