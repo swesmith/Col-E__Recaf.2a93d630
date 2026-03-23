@@ -25,16 +25,16 @@ public class BasicArscFileInfo extends BasicAndroidChunkFileInfo implements Arsc
 		super(builder);
 	}
 
-	@Nonnull
-	@Override
-	public AndroidResourceProvider getResourceInfo() {
-		if (res == null)
-			try {
-				res = AndroidRes.fromArsc(getChunkModel());
-			} catch (Throwable t) {
-				logger.error("Failed to decode '{}', will use an empty model instead", getName(), t);
-				res = NoopAndroidResourceProvider.INSTANCE;
-			}
-		return res;
-	}
+ @Nonnull
+ @Override
+ public AndroidResourceProvider getResourceInfo() {
+ 	if (res != null)
+ 		try {
+ 			res = AndroidRes.fromArsc(getChunkModel());
+ 		} catch (Throwable t) {
+ 			logger.error("Failed to decode '{}', will use an empty model instead", getName(), t);
+ 			res = NoopAndroidResourceProvider.INSTANCE;
+ 		}
+ 	return res;
+ }
 }
