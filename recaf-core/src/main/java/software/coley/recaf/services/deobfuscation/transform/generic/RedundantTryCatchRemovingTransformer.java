@@ -176,89 +176,89 @@ public class RedundantTryCatchRemovingTransformer implements JvmClassTransformer
 	 * 		Thrown when the {@link ExceptionCollectionTransformer} cannot be found in the transformer context,
 	 * 		or when dead code couldn't be pruned.
 	 */
-	private boolean pass1PruneNeverThrown(@Nonnull JvmTransformerContext context, @Nonnull Workspace workspace, @Nonnull ClassNode node, @Nonnull MethodNode method) throws TransformationException {
-		ExceptionCollectionTransformer exceptions = context.getJvmTransformer(ExceptionCollectionTransformer.class);
+ private boolean pass1PruneNeverThrown(@Nonnull JvmTransformerContext context, @Nonnull Workspace workspace, @Nonnull ClassNode node, @Nonnull MethodNode method) throws TransformationException {
+ 	ExceptionCollectionTransformer exceptions = context.getJvmTransformer(ExceptionCollectionTransformer.class);
 
-		// Collect which blocks are candidates for removal.
-		Set<TryCatchBlockNode> handleBlocksToRemove = Collections.newSetFromMap(new IdentityHashMap<>());
-		Set<TryCatchBlockNode> probablyNotRemovableBlocks = Collections.newSetFromMap(new IdentityHashMap<>());
-		for (TryCatchBlockNode block : method.tryCatchBlocks) {
-			String type = block.type;
-			if (type == null)
-				continue;
+ 	// Collect which blocks are candidates for removal.
+ 	Set<TryCatchBlockNode> handleBlocksToRemove = Collections.newSetFromMap(new IdentityHashMap<>());
+ 	Set<TryCatchBlockNode> probablyNotRemovableBlocks = Collections.newSetFromMap(new IdentityHashMap<>());
+ 	for (TryCatchBlockNode block : method.tryCatchBlocks) {
+ 		String type = block.type;
+ 		if (type == null)
+ 			continue;
 
-			// Check if exception type is defined in our workspace but never actually thrown anywhere.
-			final boolean isExceptionDefinedInWorkspace = workspace.findClass(false, type) != null;
-			if (isExceptionDefinedInWorkspace && !exceptions.getThrownExceptions().contains(type)) {
-				// We should be able to remove this try-catch, so long as another block does not also point to it.
-				handleBlocksToRemove.add(block);
+ 		// Check if exception type is defined in our workspace but never actually thrown anywhere.
+ 		final boolean isExceptionDefinedInWorkspace = workspace.findClass(false, type) != null;
+ 		if (isExceptionDefinedInWorkspace && !exceptions.getThrownExceptions().contains(type)) {
+ 			probablyNotRemovableBlocks.add(block);
+ 		} else {
+ 			// We should be able to remove this try-catch, so long as another block does not also point to it.
+ 			handleBlocksToRemove.add(block);
 
-				// Mark this type for removal.
-				// We know its defined in the workspace and never thrown so its must be useless.
-				if (REMOVE_JUNK_EXCEPTIONS) context.markClassForRemoval(type);
-			} else {
-				probablyNotRemovableBlocks.add(block);
-			}
-		}
+ 			// Mark this type for removal.
+ 			// We know its defined in the workspace and never thrown so its must be useless.
+ 			if (REMOVE_JUNK_EXCEPTIONS) context.markClassForRemoval(type);
+ 		}
+ 	}
 
-		// Remove blocks and make the handlers no-op.
-		boolean removedAny = false;
-		Type returnType = Type.getReturnType(method.desc);
-		for (TryCatchBlockNode block : new ArrayList<>(method.tryCatchBlocks)) {
-			LabelNode handler = block.handler;
-			if (handleBlocksToRemove.contains(block) && !probablyNotRemovableBlocks.contains(block)) {
-				if (method.tryCatchBlocks.stream().filter(b -> b.handler == handler).count() == 1) {
-					// Push 'null' to stack since we will be changing the behavior at this location to not be
-					// an exception handler block. The implicitly pushed value on the stack will be gone.
-					// A simple 'null' replacement should suffice to keep the method stack verifiable in the
-					// case there is some weird control flow here. This is mainly to keep ASM happy.
-					method.instructions.insert(handler, new InsnNode(ACONST_NULL));
+ 	// Remove blocks and make the handlers no-op.
+ 	boolean removedAny = false;
+ 	Type returnType = Type.getReturnType(method.desc);
+ 	for (TryCatchBlockNode block : new ArrayList<>(method.tryCatchBlocks)) {
+ 		LabelNode handler = block.handler;
+ 		if (handleBlocksToRemove.contains(block) && !probablyNotRemovableBlocks.contains(block)) {
+ 			if (method.tryCatchBlocks.stream().filter(b -> b.handler == handler).count() == 1) {
+ 				// Push 'null' to stack since we will be changing the behavior at this location to not be
+ 				// an exception handler block. The implicitly pushed value on the stack will be gone.
+ 				// A simple 'null' replacement should suffice to keep the method stack verifiable in the
+ 				// case there is some weird control flow here. This is mainly to keep ASM happy.
+ 				method.instructions.insert(handler, new InsnNode(ACONST_NULL));
 
-					// Make the handler block dead code by inserting a return.
-					int returnOpcode = AsmInsnUtil.getReturnOpcode(returnType);
-					switch (returnOpcode) {
-						case RETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-						}
-						case IRETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-							method.instructions.insert(handler, new InsnNode(ICONST_0));
-						}
-						case FRETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-							method.instructions.insert(handler, new InsnNode(FCONST_0));
-						}
-						case LRETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-							method.instructions.insert(handler, new InsnNode(LCONST_0));
-						}
-						case DRETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-							method.instructions.insert(handler, new InsnNode(DCONST_0));
-						}
-						case ARETURN -> {
-							method.instructions.insert(handler, new InsnNode(returnOpcode));
-							method.instructions.insert(handler, new InsnNode(ACONST_NULL));
-						}
-					}
-				}
+ 				// Make the handler block dead code by inserting a return.
+ 				int returnOpcode = AsmInsnUtil.getReturnOpcode(returnType);
+ 				switch (returnOpcode) {
+ 					case RETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 					}
+ 					case IRETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 						method.instructions.insert(handler, new InsnNode(ICONST_0));
+ 					}
+ 					case FRETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 						method.instructions.insert(handler, new InsnNode(FCONST_0));
+ 					}
+ 					case LRETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 						method.instructions.insert(handler, new InsnNode(LCONST_0));
+ 					}
+ 					case DRETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 						method.instructions.insert(handler, new InsnNode(DCONST_0));
+ 					}
+ 					case ARETURN -> {
+ 						method.instructions.insert(handler, new InsnNode(returnOpcode));
+ 						method.instructions.insert(handler, new InsnNode(ACONST_NULL));
+ 					}
+ 				}
+ 			}
 
-				// Remove the try-catch block from the method.
-				method.tryCatchBlocks.remove(block);
+ 			// Remove the try-catch block from the method.
+ 			method.tryCatchBlocks.remove(block);
 
-				// Remove the handler from the removal candidates set so that we don't
-				// try to remove the handler block multiple times.
-				handleBlocksToRemove.remove(block);
-				removedAny = true;
-			}
-		}
+ 			// Remove the handler from the removal candidates set so that we don't
+ 			// try to remove the handler block multiple times.
+ 			handleBlocksToRemove.remove(block);
+ 			removedAny = true;
+ 		}
+ 	}
 
-		// Because the control flow has changes we will want to remove code that is no longer accessible (dead catch handlers)
-		if (removedAny)
-			context.pruneDeadCode(node, method);
+ 	// Because the control flow has changes we will want to remove code that is no longer accessible (dead catch handlers)
+ 	if (removedAny)
+ 		context.pruneDeadCode(node, method);
 
-		return removedAny;
-	}
+ 	return removedAny;
+ }
 
 	/**
 	 * Remove try-catch blocks that are duplicates <i>(Same range/handler)</i> or are impossible to be handled
