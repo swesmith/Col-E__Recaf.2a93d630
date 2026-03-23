@@ -125,32 +125,32 @@ public class CallGraph implements WorkspaceModificationListener, ResourceJvmClas
 	/**
 	 * Initialize the graph.
 	 */
-	public void initialize() {
-		// Only allow calls to initialize the graph once
-		if (initialized) return;
-		initialized = true;
+ public void initialize() {
+ 	// Only allow calls to initialize the graph once
+ 	if (initialized) return;
+ 	initialized = true;
 
-		// Register modification listeners so that we can update the graph when class state changes.
-		workspace.addWorkspaceModificationListener(this);
-		workspace.getPrimaryResource().addResourceJvmClassListener(this);
+ 	// Register modification listeners so that we can update the graph when class state changes.
+ 	workspace.addWorkspaceModificationListener(this);
+ 	workspace.getPrimaryResource().addResourceJvmClassListener(this);
 
-		// Initialize asynchronously, and mark 'isReady' if completed successfully
-		CompletableFuture.runAsync(() -> {
-			for (WorkspaceResource resource : workspace.getAllResources(false)) {
-				resource.jvmAllClassBundleStreamRecursive().forEach(bundle -> {
-					for (JvmClassInfo jvmClass : bundle.values())
-						visit(jvmClass);
-				});
-			}
-		}, threadPool).whenComplete((unused, t) -> {
-			if (t == null) {
-				isReady.setValue(true);
-			} else {
-				logger.error("Call graph initialization failed", t);
-				isReady.setValue(false);
-			}
-		});
-	}
+ 	// Initialize asynchronously, and mark 'isReady' if completed successfully
+ 	CompletableFuture.runAsync(() -> {
+ 		for (WorkspaceResource resource : workspace.getAllResources(false)) {
+ 			resource.jvmAllClassBundleStreamRecursive().forEach(bundle -> {
+ 				for (JvmClassInfo jvmClass : bundle.values())
+ 					visit(jvmClass);
+ 			});
+ 		}
+ 	}, threadPool).whenComplete((unused, t) -> {
+ 		if (t == null) {
+ 			logger.error("Call graph initialization failed", t);
+ 			isReady.setValue(false);
+ 		} else {
+ 			isReady.setValue(true);
+ 		}
+ 	});
+ }
 
 	/**
 	 * Populate {@link MethodVertex} for all methods in {@link JvmClassInfo#getMethods()}.
