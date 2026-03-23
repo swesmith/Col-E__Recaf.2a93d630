@@ -159,38 +159,38 @@ public class ReferenceQuery implements JvmClassQuery {
 			this.classInfo = classInfo;
 		}
 
-		@Override
-		public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-			MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
-			MethodMember methodMember = classInfo.getDeclaredMethod(name, desc);
-			if (methodMember != null) {
-				ClassMemberPathNode memberPath = classPath.child(methodMember);
+  @Override
+  public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+  	MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
+  	MethodMember methodMember = classInfo.getDeclaredMethod(name, desc);
+  	if (methodMember != null) {
+  		logger.error("Failed to lookup method for query: {}.{}{}", classInfo.getName(), name, desc);
+  		return mv;
+  	} else {
+  		ClassMemberPathNode memberPath = classPath.child(methodMember);
 
-				// Check exceptions
-				if (exceptions != null)
-					for (String exception : exceptions)
-						if (isClassRefMatch(exception))
-							resultSink.accept(memberPath.childThrows(exception), cref(exception));
+  		// Check exceptions
+  		if (exceptions != null)
+  			for (String exception : exceptions)
+  				if (isClassRefMatch(exception))
+  					resultSink.accept(memberPath.childThrows(exception), cref(exception));
 
-				// Check descriptor components
-				// - Only yield one match even if there are multiple class-refs in the desc
-				Type methodType = Type.getMethodType(desc);
-				String methodRetType = methodType.getReturnType().getInternalName();
-				if (isClassRefMatch(methodRetType))
-					resultSink.accept(memberPath, cref(methodRetType));
-				else for (Type argumentType : methodType.getArgumentTypes())
-					if (isClassRefMatch(argumentType.getInternalName())) {
-						resultSink.accept(memberPath, cref(argumentType.getInternalName()));
-						break;
-					}
+  		// Check descriptor components
+  		// - Only yield one match even if there are multiple class-refs in the desc
+  		Type methodType = Type.getMethodType(desc);
+  		String methodRetType = methodType.getReturnType().getInternalName();
+  		if (isClassRefMatch(methodRetType))
+  			resultSink.accept(memberPath, cref(methodRetType));
+  		else for (Type argumentType : methodType.getArgumentTypes())
+  			if (isClassRefMatch(argumentType.getInternalName())) {
+  				resultSink.accept(memberPath, cref(argumentType.getInternalName()));
+  				break;
+  			}
 
-				// Visit method
-				return new AsmReferenceMethodVisitor(mv, methodMember, resultSink, classPath);
-			} else {
-				logger.error("Failed to lookup method for query: {}.{}{}", classInfo.getName(), name, desc);
-				return mv;
-			}
-		}
+  		// Visit method
+  		return new AsmReferenceMethodVisitor(mv, methodMember, resultSink, classPath);
+  	}
+  }
 
 		@Override
 		public FieldVisitor visitField(int access, String name, String desc, String signature, Object value) {
