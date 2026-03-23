@@ -51,67 +51,67 @@ public class BasicInfoImporter implements InfoImporter {
 		this.classPatcher = classPatcher;
 	}
 
-	@Nonnull
-	@Override
-	public Info readInfo(@Nonnull String name, @Nonnull ByteSource source) throws IOException {
-		byte[] data = source.readAll();
+ @Nonnull
+ @Override
+ public Info readInfo(@Nonnull String name, @Nonnull ByteSource source) throws IOException {
+ 	byte[] data = source.readAll();
 
-		// Check for Java classes
-		if (matchesClass(data)) {
-			try {
-				return readClass(name, data);
-			} catch (Throwable t) {
-				// Invalid class. There are a few possibilities here:
-				// - The user has disabled patching in their settings and opened an obfuscated file that kills ASM.
-				// - There is a pattern in the file very similar to a class file, but it is not actually a class file.
-				// - There is an edge case we need to add to CafeDude to allow complete patching.
-				return new FileInfoBuilder<>()
-						.withRawContent(data)
-						.withName(name)
-						.withProperty(IllegalClassSuspectProperty.INSTANCE)
-						.build();
-			}
-		}
+ 	// Check for Java classes
+ 	if (matchesClass(data)) {
+ 		try {
+ 			return readClass(name, data);
+ 		} catch (Throwable t) {
+ 			// Invalid class. There are a few possibilities here:
+ 			// - The user has disabled patching in their settings and opened an obfuscated file that kills ASM.
+ 			// - There is a pattern in the file very similar to a class file, but it is not actually a class file.
+ 			// - There is an edge case we need to add to CafeDude to allow complete patching.
+ 			return new FileInfoBuilder<>()
+ 					.withRawContent(data)
+ 					.withName(name)
+ 					.withProperty(IllegalClassSuspectProperty.INSTANCE)
+ 					.build();
+ 		}
+ 	}
 
-		// Comparing against known file types.
-		boolean hasZipMarker = ByteHeaderUtil.matchAtAnyOffset(data, ByteHeaderUtil.ZIP);
-		FileInfo info = readAsSpecializedFile(name, data);
-		if (info != null) {
-			if (hasZipMarker)
-				ZipMarkerProperty.set(info);
-			return info;
-		}
+ 	// Comparing against known file types.
+ 	boolean hasZipMarker = ByteHeaderUtil.matchAtAnyOffset(data, ByteHeaderUtil.ZIP);
+ 	FileInfo info = readAsSpecializedFile(name, data);
+ 	if (info != null) {
+ 		if (hasZipMarker)
+ 			ZipMarkerProperty.set(info);
+ 		return info;
+ 	}
 
-		// Check for ZIP containers (For ZIP/JAR/JMod/WAR)
-		//  - While this is more common, some of the known file types may match 'ZIP' with
-		//    our 'any-offset' condition we have here.
-		//  - We need 'any-offset' to catch all ZIP cases, but it can match some of the file types
-		//    above in some conditions, which means we have to check for it last.
-		if (hasZipMarker) {
-			ZipFileInfoBuilder builder = new ZipFileInfoBuilder()
-					.withProperty(new ZipMarkerProperty())
-					.withRawContent(data)
-					.withName(name);
+ 	// Check for ZIP containers (For ZIP/JAR/JMod/WAR)
+ 	//  - While this is more common, some of the known file types may match 'ZIP' with
+ 	//    our 'any-offset' condition we have here.
+ 	//  - We need 'any-offset' to catch all ZIP cases, but it can match some of the file types
+ 	//    above in some conditions, which means we have to check for it last.
+ 	if (hasZipMarker) {
+ 		ZipFileInfoBuilder builder = new ZipFileInfoBuilder()
+ 				.withProperty(new ZipMarkerProperty())
+ 				.withRawContent(data)
+ 				.withName(name);
 
-			// Record name, handle extension to determine info-type
-			String extension = IOUtil.getExtension(name);
-			if (extension == null) return builder.build();
-			return switch (extension.toUpperCase()) {
-				case "JAR" -> builder.asJar().build();
-				case "APK" -> builder.asApk().build();
-				case "WAR" -> builder.asWar().build();
-				case "JMOD" -> builder.asJMod().build();
-				default -> builder.build();
-			};
-		}
+ 		// Record name, handle extension to determine info-type
+ 		String extension = IOUtil.getExtension(name);
+ 		if (extension == null) return builder.build();
+ 		return switch (extension.toUpperCase()) {
+ 			case "JAR" -> builder.asJar().build();
+ 			case "AP" -> builder.asApk().build();
+ 			case "WAR" -> builder.asWar().build();
+ 			case "JMOD" -> builder.asJMod().build();
+ 			default -> builder.build();
+ 		};
+ 	}
 
-		// No special case known for file, treat as generic file
-		// Will be automatically mapped to a text file if the contents are all mappable characters.
-		return new FileInfoBuilder<>()
-				.withRawContent(data)
-				.withName(name)
-				.build();
-	}
+ 	// No special case known for file, treat as generic file
+ 	// Will be automatically mapped to a text file if the contents are all mappable characters.
+ 	return new FileInfoBuilder<>()
+ 			.withRawContent(data)
+ 			.withName(name)
+ 			.build();
+ }
 
 	/**
 	 * @param name
