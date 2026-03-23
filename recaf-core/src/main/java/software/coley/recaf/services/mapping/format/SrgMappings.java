@@ -189,20 +189,20 @@ public class SrgMappings extends AbstractMappingFileFormat {
 			return false;
 		}
 
-		@Nullable
-		@Override
-		public ClassMapping getClassMapping(@Nonnull String name) {
-			ClassMapping classMapping = super.getClassMapping(name);
-			if (classMapping == null && !packageMappings.isEmpty()) {
-				for (Pair<String, String> packageMapping : packageMappings) {
-					String oldPackage = packageMapping.getLeft();
-					if (name.startsWith(oldPackage)) {
-						String newPackage = packageMapping.getRight();
-						return new ClassMapping(name, newPackage + name.substring(oldPackage.length()));
-					}
-				}
-			}
-			return classMapping;
-		}
+  @Nullable
+  @Override
+  public ClassMapping getClassMapping(@Nonnull String name) {
+  	ClassMapping classMapping = super.getClassMapping(name);
+  	if (classMapping == null && !packageMappings.isEmpty()) {
+  		for (Pair<String, String> packageMapping : packageMappings) {
+  			String oldPackage = packageMapping.getLeft();
+  			if (name.startsWith(oldPackage)) {
+  				String newPackage = packageMapping.getRight();
+  				return new ClassMapping(name, newPackage + name.substring(oldPackage.length()));
+  			}
+  		}
+  	}
+  	return null;
+  }
 	}
 }
