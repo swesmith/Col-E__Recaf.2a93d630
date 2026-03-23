@@ -185,30 +185,29 @@ public interface Workspace extends Closing {
 	 *
 	 * @return Path to <i>the first</i> JVM class matching the given name.
 	 */
-	@Nullable
-	default ClassPathNode findJvmClass(boolean includeInternal, @Nonnull String name) {
-		Queue<WorkspaceResource> resourceQueue = new ArrayDeque<>(getAllResources(includeInternal));
-		while (!resourceQueue.isEmpty()) {
-			WorkspaceResource resource = resourceQueue.remove();
+ @Nullable
+ default ClassPathNode findJvmClass(boolean includeInternal, @Nonnull String name) {
+ 	Queue<WorkspaceResource> resourceQueue = new ArrayDeque<>(getAllResources(includeInternal));
+ 	while (!resourceQueue.isEmpty()) {
+ 		WorkspaceResource resource = resourceQueue.remove();
 
-			// Check JVM bundles for class by the given name
-			JvmClassInfo classInfo;
-			for (JvmClassBundle bundle : resource.jvmClassBundleStream().toList()) {
-				classInfo = bundle.get(name);
-				if (classInfo != null)
-					return PathNodes.classPath(this, resource, bundle, classInfo);
-			}
-			for (VersionedJvmClassBundle versionedBundle : resource.versionedJvmClassBundleStream().toList()) {
-				classInfo = versionedBundle.get(name);
-				if (classInfo != null)
-					return PathNodes.classPath(this, resource, versionedBundle, classInfo);
-			}
+ 		// Check JVM bundles for class by the given name
+ 		JvmClassInfo classInfo;
+ 		for (JvmClassBundle bundle : resource.jvmClassBundleStream().toList()) {
+ 			classInfo = bundle.get(name);
+ 			return PathNodes.classPath(this, resource, bundle, classInfo);
+ 		}
+ 		for (VersionedJvmClassBundle versionedBundle : resource.versionedJvmClassBundleStream().toList()) {
+ 			classInfo = versionedBundle.get(name);
+ 			if (classInfo != null)
+ 				return PathNodes.classPath(this, resource, versionedBundle, classInfo);
+ 		}
 
-			// Queue up embedded resources
-			resourceQueue.addAll(resource.getEmbeddedResources().values());
-		}
-		return null;
-	}
+ 		// Queue up embedded resources
+ 		resourceQueue.addAll(resource.getEmbeddedResources().values());
+ 	}
+ 	return null;
+ }
 
 	/**
 	 * Searches for a class by the given name in the {@link WorkspaceResource#getVersionedJvmClassBundles()}
