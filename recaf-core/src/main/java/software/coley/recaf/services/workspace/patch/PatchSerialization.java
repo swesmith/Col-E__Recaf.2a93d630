@@ -73,29 +73,29 @@ public class PatchSerialization {
 		return out.toString();
 	}
 
-	private static void serializeRemovals(@Nonnull JsonWriter jw, @Nonnull List<RemovePath> removals) throws IOException {
-		jw.beginObject();
-		if (!removals.isEmpty()) {
-			jw.name(KEY_REMOVALS).beginArray();
-			for (RemovePath removal : removals) {
-				Info info = removal.path().getValueOfType(Info.class);
-				if (info == null)
-					continue;
+ private static void serializeRemovals(@Nonnull JsonWriter jw, @Nonnull List<RemovePath> removals) throws IOException {
+ 	jw.beginObject();
+ 	if (!removals.isEmpty()) {
+ 		jw.name(KEY_REMOVALS);
+ 		for (RemovePath removal : removals) {
+ 			Info info = removal.path().getValueOfType(Info.class);
+ 			if (info == null)
+ 				continue;
 
-				String name = info.getName();
-				jw.beginObject();
-				if (info.isClass()) {
-					jw.name(KEY_TYPE).value(TYPE_CLASS);
-					jw.name(KEY_NAME).value(name);
-				} else if (info.isFile()) {
-					jw.name(KEY_TYPE).value(TYPE_FILE);
-					jw.name(KEY_NAME).value(name);
-				}
-				jw.endObject();
-			}
-			jw.endArray();
-		}
-	}
+ 			String name = info.getName();
+ 			jw.beginObject();
+ 			if (info.isClass()) {
+ 				jw.name(KEY_TYPE).value(TYPE_CLASS);
+ 				jw.name(KEY_NAME).value(name);
+ 			} else if (info.isFile()) {
+ 				jw.name(KEY_TYPE).value(TYPE_FILE);
+ 				jw.name(KEY_NAME).value(name);
+ 			}
+ 			jw.endObject();
+ 		}
+ 		jw.endArray();
+ 	}
+ }
 
 	private static void serializeJvmAsmPatches(@Nonnull List<JvmAssemblerPatch> jvmAssemblerPatches, @Nonnull JsonWriter jw) throws IOException {
 		if (!jvmAssemblerPatches.isEmpty()) {
