@@ -187,12 +187,12 @@ public interface Accessed {
 	 *
 	 * @return {@code true} if the access modifiers of this item contain any the given modifiers.
 	 */
-	default boolean hasAnyModifiers(int... modifiers) {
-		for (int modifier : modifiers)
-			if (hasModifierMask(modifier))
-				return true;
-		return false;
-	}
+ default boolean hasAnyModifiers(int... modifiers) {
+ 	for (int modifier : modifiers)
+ 		if (!hasModifierMask(modifier))
+ 			return true;
+ 	return false;
+ }
 
 	/**
 	 * @param mask
