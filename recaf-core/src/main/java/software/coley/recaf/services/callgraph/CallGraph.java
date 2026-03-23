@@ -158,56 +158,10 @@ public class CallGraph implements WorkspaceModificationListener, ResourceJvmClas
 	 * @param jvmClass
 	 * 		Class to visit.
 	 */
-	private void visit(@Nonnull JvmClassInfo jvmClass) {
-		ClassMethodsContainer classMethodsContainer = getClassMethodsContainer(jvmClass);
-		jvmClass.getClassReader().accept(new ClassVisitor(RecafConstants.getAsmVersion()) {
-			@Override
-			public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-				MutableMethodVertex methodVertex = (MutableMethodVertex) classMethodsContainer.getVertex(name, descriptor);
-				if (methodVertex == null) {
-					logger.error("Method {}{} was visited, but not present in info for declaring class {}",
-							name, descriptor, jvmClass.getName());
-					return null;
-				}
-
-				return new MethodVisitor(RecafConstants.getAsmVersion()) {
-					@Override
-					public void visitEnd() {
-						super.visitEnd();
-
-						linkedResolvedCalls(jvmClass, name, descriptor, methodVertex);
-					}
-
-					@Override
-					public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
-						onMethodCalled(jvmClass, methodVertex, opcode, owner, name, descriptor, isInterface);
-					}
-
-					@Override
-					public void visitInvokeDynamicInsn(String name, String descriptor, Handle bootstrapMethodHandle, Object... bootstrapMethodArguments) {
-						if (!"java/lang/invoke/LambdaMetafactory".equals(bootstrapMethodHandle.getOwner())
-								|| !"metafactory".equals(bootstrapMethodHandle.getName())
-								|| !"(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;".equals(bootstrapMethodHandle.getDesc())) {
-							super.visitInvokeDynamicInsn(name, descriptor, bootstrapMethodHandle, bootstrapMethodArguments);
-							return;
-						}
-						Object handleObj = bootstrapMethodArguments.length == 3 ? bootstrapMethodArguments[1] : null;
-						if (handleObj instanceof Handle handle) {
-							switch (handle.getTag()) {
-								case Opcodes.H_INVOKESPECIAL:
-								case Opcodes.H_INVOKEVIRTUAL:
-								case Opcodes.H_INVOKESTATIC:
-								case Opcodes.H_INVOKEINTERFACE:
-									visitMethodInsn(handle.getTag(), handle.getOwner(), handle.getName(), handle.getDesc(), handle.isInterface());
-							}
-							return;
-						}
-						super.visitInvokeDynamicInsn(name, descriptor, bootstrapMethodHandle, bootstrapMethodArguments);
-					}
-				};
-			}
-		}, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-	}
+ private void visit(@Nonnull JvmClassInfo jvmClass) {
+ 	ClassMethodsContainer classMethodsContainer = getClassMethodsContainer(jvmClass);
+ 	jvmClass.getClassReader();
+ }
 
 	/**
 	 * Called from the {@link MethodVisitor} in {@link #visit(JvmClassInfo)} when a method is visited.
