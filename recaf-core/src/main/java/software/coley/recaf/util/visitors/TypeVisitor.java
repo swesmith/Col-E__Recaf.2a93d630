@@ -29,13 +29,11 @@ public class TypeVisitor extends ClassVisitor {
 		this.typeConsumer = typeConsumer;
 	}
 
-	@Override
-	public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
-		if (interfaces != null)
-			for (String exception : interfaces)
-				acceptType(exception);
-		acceptType(superName);
-	}
+ @Override
+ public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+	
+ 	acceptType(superName);
+ }
 
 	@Override
 	public void visitSource(String source, String debug) {
