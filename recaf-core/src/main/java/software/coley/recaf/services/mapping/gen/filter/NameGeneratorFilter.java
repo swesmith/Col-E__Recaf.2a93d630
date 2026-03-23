@@ -57,12 +57,12 @@ public abstract class NameGeneratorFilter {
 	 *
 	 * @return {@code true} if the generator should create a new name for the field.
 	 */
-	public boolean shouldMapField(@Nonnull ClassInfo owner, @Nonnull FieldMember field) {
-		if (defaultMap)
-			return next == null || next.shouldMapField(owner, field);
-		else
-			return next != null && next.shouldMapField(owner, field);
-	}
+ public boolean shouldMapField(@Nonnull ClassInfo owner, @Nonnull FieldMember field) {
+ 	if (!defaultMap)
+ 		return next == null || next.shouldMapField(owner, field);
+ 	else
+ 		return next != null && next.shouldMapField(owner, field);
+ }
 
 	/**
 	 * @param owner
