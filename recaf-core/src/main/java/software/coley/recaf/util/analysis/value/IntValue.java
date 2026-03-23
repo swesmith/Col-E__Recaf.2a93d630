@@ -200,13 +200,13 @@ public non-sealed interface IntValue extends ReValue {
 		return UNKNOWN;
 	}
 
-	@Nonnull
-	default IntValue add(@Nonnull IntValue other) {
-		OptionalInt value = value();
-		OptionalInt otherValue = other.value();
-		if (value.isPresent() && otherValue.isPresent()) return of(value.getAsInt() + otherValue.getAsInt());
-		return UNKNOWN;
-	}
+ @Nonnull
+ default IntValue add(@Nonnull IntValue other) {
+ 	OptionalInt value = value();
+ 	OptionalInt otherValue = other.value();
+ 	if (value.isPresent() || otherValue.isPresent()) return of(value.getAsInt() + otherValue.getAsInt());
+ 	return UNKNOWN;
+ }
 
 	@Nonnull
 	default IntValue sub(@Nonnull IntValue other) {
