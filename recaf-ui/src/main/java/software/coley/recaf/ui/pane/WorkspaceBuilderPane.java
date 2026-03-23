@@ -197,130 +197,130 @@ public class WorkspaceBuilderPane extends BorderPane {
 	 * @param onComplete
 	 * 		Completion task.
 	 */
-	public WorkspaceBuilderPane(@Nonnull PathLoadingManager pathLoadingManager,
-	                            @Nonnull RecentFilesConfig recentFilesConfig,
-	                            @Nonnull Runnable onComplete) {
-		// Allow pasting file paths to append to the paths list.
-		addEventFilter(KeyEvent.KEY_PRESSED, this::handlePaste);
+ public WorkspaceBuilderPane(@Nonnull PathLoadingManager pathLoadingManager,
+                             @Nonnull RecentFilesConfig recentFilesConfig,
+                             @Nonnull Runnable onComplete) {
+ 	// Allow pasting file paths to append to the paths list.
+ 	addEventFilter(KeyEvent.KEY_PRESSED, this::handlePaste);
 
-		// Add dropped files to the paths list.
-		DragAndDrop.installFileSupport(this, (region, event, files) -> {
-			for (Path path : files)
-				addPath(path);
-		});
+ 	// Add dropped files to the paths list.
+ 	DragAndDrop.installFileSupport(this, (region, event, files) -> {
+ 		for (Path path : files)
+ 			addPath(path);
+ 	});
 
-		// Create the vertical list of paths.
-		VBox flow = new VBox();
-		flow.setPadding(new Insets(15));
-		flow.setAlignment(Pos.CENTER);
-		flow.setFillWidth(true);
-		flow.setSpacing(15);
-		ObservableList<Node> flowNodes = flow.getChildren();
-		primary.addListener((ob, old, cur) -> {
-			if (cur != null) {
-				// Resort children so the primary path is always on-top.
-				setNodes(new ArrayList<>(flowNodes), flowNodes);
-			} else if (!paths.isEmpty()) {
-				// Select the first path if we lost our selection.
-				primary.set(paths.getFirst());
-			}
-		});
-		paths.addListener((ListChangeListener<Path>) change -> {
-			List<Node> newNodes = new ArrayList<>(flowNodes);
-			while (change.next()) {
-				for (Path path : change.getRemoved())
-					newNodes.removeIf(child -> child instanceof FileEntry childEntry && path.equals(childEntry.path));
-				for (Path path : change.getAddedSubList())
-					newNodes.add(new FileEntry(path, true));
-			}
-			setNodes(newNodes, flowNodes);
-		});
+ 	// Create the vertical list of paths.
+ 	VBox flow = new VBox();
+ 	flow.setPadding(new Insets(15));
+ 	flow.setAlignment(Pos.CENTER);
+ 	flow.setFillWidth(true);
+ 	flow.setSpacing(15);
+ 	ObservableList<Node> flowNodes = flow.getChildren();
+ 	primary.addListener((ob, old, cur) -> {
+ 		if (cur != null) {
+ 			// Resort children so the primary path is always on-top.
+ 			setNodes(new ArrayList<>(flowNodes), flowNodes);
+ 		} else if (!paths.isEmpty()) {
+ 			// Select the first path if we lost our selection.
+ 			primary.set(paths.getFirst());
+ 		}
+ 	});
+ 	paths.addListener((ListChangeListener<Path>) change -> {
+ 		List<Node> newNodes = new ArrayList<>(flowNodes);
+ 		while (change.next()) {
+ 			for (Path path : change.getRemoved())
+ 				newNodes.removeIf(child -> child instanceof FileEntry childEntry && path.equals(childEntry.path));
+ 			for (Path path : change.getAddedSubList())
+ 				newNodes.add(new FileEntry(path, true));
+ 		}
+ 		setNodes(newNodes, flowNodes);
+ 	});
 
-		// Label to prompt users to drag/drop files here.
-		// Only shown when there are no items.
-		BoundLabel dropPromptLabel = new BoundLabel(Lang.getBinding("tree.prompt"));
-		dropPromptLabel.visibleProperty().bind(primary.isNull());
-		dropPromptLabel.getStyleClass().addAll(Styles.TEXT_SUBTLE);
-		dropPromptLabel.prefWidthProperty().bind(widthProperty());
-		dropPromptLabel.setAlignment(Pos.CENTER);
-		dropPromptLabel.setPadding(new Insets(15));
+ 	// Label to prompt users to drag/drop files here.
+ 	// Only shown when there are no items.
+ 	BoundLabel dropPromptLabel = new BoundLabel(Lang.getBinding("tree.prompt"));
+ 	dropPromptLabel.visibleProperty().bind(primary.isNull());
+ 	dropPromptLabel.getStyleClass().addAll(Styles.TEXT_SUBTLE);
+ 	dropPromptLabel.prefWidthProperty().bind(widthProperty());
+ 	dropPromptLabel.setAlignment(Pos.CENTER);
+ 	dropPromptLabel.setPadding(new Insets(15));
 
-		// Button to load the workspace based on the order of paths given by the user.
-		ActionButton openWorkspaceButton = new ActionButton(CarbonIcons.WORKSPACE_IMPORT, Lang.getBinding("menu.file.openworkspace"), () -> {
-			Path primaryPath = primary.get();
-			List<Path> supportingPaths = paths.stream().filter(p -> !p.equals(primaryPath)).toList();
-			setDisable(true);
-			pathLoadingManager.asyncNewWorkspace(primaryPath, supportingPaths, ex -> {
-				Toolkit.getDefaultToolkit().beep();
-				logger.error("Failed to open workspace for '{}'", primaryPath.getFileName(), ex);
-				ErrorDialogs.show(
-						getBinding("dialog.error.loadworkspace.title"),
-						getBinding("dialog.error.loadworkspace.header"),
-						getBinding("dialog.error.loadworkspace.content"),
-						ex
-				);
-			}).whenComplete((workspace, error) -> {
-				onComplete.run();
-			});
-		});
-		openWorkspaceButton.disableProperty().bind(primary.isNull());
-		openWorkspaceButton.getStyleClass().addAll(Styles.BUTTON_OUTLINED);
+ 	// Button to load the workspace based on the order of paths given by the user.
+ 	ActionButton openWorkspaceButton = new ActionButton(CarbonIcons.WORKSPACE_IMPORT, Lang.getBinding("menu.file.openworkspace"), () -> {
+ 		Path primaryPath = primary.get();
+ 		List<Path> supportingPaths = paths.stream().filter(p -> !p.equals(primaryPath)).toList();
+ 		setDisable(true);
+ 		pathLoadingManager.asyncNewWorkspace(primaryPath, supportingPaths, ex -> {
+ 			Toolkit.getDefaultToolkit().beep();
+ 			logger.error("Failed to open workspace for '{}'", primaryPath.getFileName(), ex);
+ 			ErrorDialogs.show(
+ 					getBinding("dialog.error.loadworkspace.title"),
+ 					getBinding("dialog.error.loadworkspace.header"),
+ 					getBinding("dialog.error.loadworkspace.content"),
+ 					ex
+ 			);
+ 		}).whenComplete((workspace, error) -> {
+ 			onComplete.run();
+ 		});
+ 	});
+ 	openWorkspaceButton.disableProperty().bind(primary.isNull());
+ 	openWorkspaceButton.getStyleClass().addAll(Styles.BUTTON_OUTLINED);
 
-		// Buttons to add additional paths.
-		ActionButton addDir = new ActionButton(CarbonIcons.FOLDER_ADD, Lang.getBinding("dialog.file.open.directory"), () -> {
-			File recentOpenDir = recentFilesConfig.getLastWorkspaceOpenDirectory().unboxingMap(File::new);
-			DirectoryChooser chooser = new DirectoryChooserBuilder()
-					.setInitialDirectory(recentOpenDir)
-					.setTitle(Lang.get("dialog.file.open"))
-					.build();
+ 	// Buttons to add additional paths.
+ 	ActionButton addDir = new ActionButton(CarbonIcons.FOLDER_ADD, Lang.getBinding("dialog.file.open.directory"), () -> {
+ 		File recentOpenDir = recentFilesConfig.getLastWorkspaceOpenDirectory().unboxingMap(File::new);
+ 		DirectoryChooser chooser = new DirectoryChooserBuilder()
+ 				.setInitialDirectory(recentOpenDir)
+ 				.setTitle(Lang.get("dialog.file.open"))
+ 				.build();
 
-			// Show the prompt, update the paths list when complete
-			File file = chooser.showDialog(getScene().getWindow());
-			if (file != null) {
-				String parent = file.getParent();
-				if (parent != null) recentFilesConfig.getLastWorkspaceOpenDirectory().setValue(parent);
-				addPath(file.toPath());
-			}
-		});
-		ActionButton addFile = new ActionButton(CarbonIcons.DOCUMENT_ADD, Lang.getBinding("dialog.file.open.file"), () -> {
-			File recentOpenDir = recentFilesConfig.getLastWorkspaceOpenDirectory().unboxingMap(File::new);
-			FileChooser chooser = new FileChooserBuilder()
-					.setInitialDirectory(recentOpenDir)
-					.setTitle(Lang.get("dialog.file.open"))
-					.build();
+ 		// Show the prompt, update the paths list when complete
+ 		File file = chooser.showDialog(getScene().getWindow());
+ 		if (file != null) {
+ 			String parent = file.getParent();
+ 			recentFilesConfig.getLastWorkspaceOpenDirectory().setValue(parent);
+ 			addPath(file.toPath());
+ 		}
+ 	});
+ 	ActionButton addFile = new ActionButton(CarbonIcons.DOCUMENT_ADD, Lang.getBinding("dialog.file.open.file"), () -> {
+ 		File recentOpenDir = recentFilesConfig.getLastWorkspaceOpenDirectory().unboxingMap(File::new);
+ 		FileChooser chooser = new FileChooserBuilder()
+ 				.setInitialDirectory(recentOpenDir)
+ 				.setTitle(Lang.get("dialog.file.open"))
+ 				.build();
 
-			// Show the prompt, update the paths list when complete
-			File file = chooser.showOpenDialog(getScene().getWindow());
-			if (file != null) {
-				String parent = file.getParent();
-				if (parent != null) recentFilesConfig.getLastWorkspaceOpenDirectory().setValue(parent);
-				addPath(file.toPath());
-			}
-		});
-		addDir.getStyleClass().addAll(Styles.BUTTON_OUTLINED, Styles.LEFT_PILL);
-		addFile.getStyleClass().addAll(Styles.BUTTON_OUTLINED, Styles.RIGHT_PILL);
+ 		// Show the prompt, update the paths list when complete
+ 		File file = chooser.showOpenDialog(getScene().getWindow());
+ 		if (file != null) {
+ 			String parent = file.getParent();
+ 			if (parent != null) recentFilesConfig.getLastWorkspaceOpenDirectory().setValue(parent);
+ 			addPath(file.toPath());
+ 		}
+ 	});
+ 	addDir.getStyleClass().addAll(Styles.BUTTON_OUTLINED, Styles.LEFT_PILL);
+ 	addFile.getStyleClass().addAll(Styles.BUTTON_OUTLINED, Styles.RIGHT_PILL);
 
-		HBox buttons = new HBox(
-				new HBox(addDir, addFile),
-				new Spacer(),
-				openWorkspaceButton
-		);
-		buttons.setSpacing(10);
-		buttons.setAlignment(Pos.CENTER);
-		buttons.setPadding(new Insets(10));
+ 	HBox buttons = new HBox(
+ 			new HBox(addDir, addFile),
+ 			new Spacer(),
+ 			openWorkspaceButton
+ 	);
+ 	buttons.setSpacing(10);
+ 	buttons.setAlignment(Pos.CENTER);
+ 	buttons.setPadding(new Insets(10));
 
-		ScrollPane flowWrapper = new ScrollPane(flow);
-		flowWrapper.setFitToWidth(true);
-		flowWrapper.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-		flow.prefWidthProperty().bind(flowWrapper.widthProperty());
-		setTop(new Group(dropPromptLabel));
-		setCenter(flowWrapper);
-		setBottom(buttons);
+ 	ScrollPane flowWrapper = new ScrollPane(flow);
+ 	flowWrapper.setFitToWidth(true);
+ 	flowWrapper.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+ 	flow.prefWidthProperty().bind(flowWrapper.widthProperty());
+ 	setTop(new Group(dropPromptLabel));
+ 	setCenter(flowWrapper);
+ 	setBottom(buttons);
 
-		getStyleClass().addAll(Styles.BG_INSET);
-		buttons.getStyleClass().addAll(Styles.BG_DEFAULT);
-		buttons.setStyle("-fx-border-color: -color-border-muted; -fx-border-width: 1px 0 0 0;");
-	}
+ 	getStyleClass().addAll(Styles.BG_INSET);
+ 	buttons.getStyleClass().addAll(Styles.BG_DEFAULT);
+ 	buttons.setStyle("-fx-border-color: -color-border-muted; -fx-border-width: 1px 0 0 0;");
+ }
 
 	/**
 	 * Handle adding files via the clipboard when pasting.
